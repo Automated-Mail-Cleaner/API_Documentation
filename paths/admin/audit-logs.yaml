@@ -1,0 +1,106 @@
+audit_logs:
+  get:
+    tags: ["Audit Logs"]
+    summary: "List administrative actions"
+    description: "ADMIN only. Read immutable action records. Apply exact actor, action and target filters and time bounds before pagination. Break timestamp ties by eventId."
+    operationId: "listAuditEntries"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        $ref: "../../components/parameters/pagination.yaml#/page"
+      -
+        $ref: "../../components/parameters/pagination.yaml#/size"
+      -
+        name: "sort"
+        schema:
+          type: "string"
+          enum: ["-occurredAt", "occurredAt"]
+          example: "-occurredAt"
+        in: "query"
+        required: false
+      -
+        name: "adminId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "query"
+        required: false
+      -
+        name: "action"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "query"
+        required: false
+      -
+        name: "targetId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "query"
+        required: false
+      -
+        $ref: "../../components/parameters/filtering.yaml#/from"
+      -
+        $ref: "../../components/parameters/filtering.yaml#/to"
+    responses:
+      "200":
+        description: "List administrative actions succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/audit-logs.yaml#/AuditEntryPage"
+            examples:
+              sample:
+                $ref: "../../components/examples/audit-logs.yaml#/AuditEntryPage"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+audit_logs_eventId:
+  get:
+    tags: ["Audit Logs"]
+    summary: "View administrative action"
+    description: "ADMIN only. Return an allowlisted summary of actor, target and outcome. Exclude raw request bodies and provider errors."
+    operationId: "getAuditEntry"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        name: "eventId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+    responses:
+      "200":
+        description: "View administrative action succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/audit-logs.yaml#/AuditEntry"
+            examples:
+              sample:
+                $ref: "../../components/examples/audit-logs.yaml#/AuditEntry"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"

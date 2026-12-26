@@ -1,0 +1,64 @@
+CategoryInput:
+  type: "object"
+  additionalProperties: false
+  required: ["name", "description"]
+  properties:
+    name:
+      type: "string"
+      example: "Alex Morgan"
+      minLength: 1
+      maxLength: 100
+    description:
+      type: "string"
+      example: "Subscription updates"
+      maxLength: 500
+CategoryUpdate:
+  type: "object"
+  additionalProperties: false
+  properties:
+    name:
+      type: "string"
+      example: "Alex Morgan"
+      minLength: 1
+      maxLength: 100
+    description:
+      type: "string"
+      example: "Subscription updates"
+      maxLength: 500
+    active:
+      type: "boolean"
+      example: true
+  minProperties: 1
+Category:
+  type: "object"
+  additionalProperties: false
+  required: ["categoryId", "name", "description", "active"]
+  properties:
+    categoryId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    name:
+      type: "string"
+      example: "Alex Morgan"
+      minLength: 1
+      maxLength: 100
+    description:
+      type: "string"
+      example: "Subscription updates"
+      maxLength: 500
+    active:
+      type: "boolean"
+      example: true
+CategoryPage:
+  type: "object"
+  additionalProperties: false
+  required: ["items", "page"]
+  properties:
+    items:
+      type: "array"
+      items:
+        $ref: "./email-categories.yaml#/Category"
+    page:
+      $ref: "./common.yaml#/Page"

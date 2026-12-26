@@ -1,0 +1,23 @@
+UserRecordPage:
+  value:
+    items:
+      -
+        userId: "example-01"
+        email: "alex@example.com"
+        displayName: "Alex Morgan"
+        accountState: "active"
+    page:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1
+UserRecord:
+  value:
+    userId: "example-01"
+    email: "alex@example.com"
+    displayName: "Alex Morgan"
+    accountState: "active"
+AccountStateChange:
+  value:
+    accountState: "locked"
+    reason: "Account owner requested review"

@@ -1,0 +1,23 @@
+AuditEntryPage:
+  value:
+    items:
+      -
+        eventId: "example-01"
+        adminId: "example-01"
+        action: "LOCK_USER"
+        targetId: "example-01"
+        occurredAt: "2026-04-20T12:00:00Z"
+        summary: "Account locked"
+    page:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1
+AuditEntry:
+  value:
+    eventId: "example-01"
+    adminId: "example-01"
+    action: "LOCK_USER"
+    targetId: "example-01"
+    occurredAt: "2026-04-20T12:00:00Z"
+    summary: "Account locked"

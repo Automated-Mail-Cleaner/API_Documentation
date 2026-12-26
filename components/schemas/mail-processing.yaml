@@ -1,0 +1,156 @@
+ScanOptions:
+  type: "object"
+  additionalProperties: false
+  properties:
+    limit:
+      type: "integer"
+      minimum: 1
+      maximum: 100
+      default: 50
+    pageToken:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    olderThan:
+      type: "string"
+      example: "2026-04-20T12:00:00Z"
+      format: "date-time"
+    excludeStarred:
+      type: "boolean"
+      example: true
+    excludeUnread:
+      type: "boolean"
+      example: true
+    excludeAttachments:
+      type: "boolean"
+      example: true
+Candidate:
+  type: "object"
+  additionalProperties: false
+  required: ["gmailMessageId", "senderEmail", "senderDomain", "subject", "receivedAt", "sizeBytes", "labels", "starred", "unread", "hasAttachment"]
+  properties:
+    gmailMessageId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    senderEmail:
+      type: "string"
+      example: "alex@example.com"
+      format: "email"
+    senderDomain:
+      type: "string"
+      example: "example.com"
+    subject:
+      type: "string"
+      example: "Monthly update"
+    receivedAt:
+      type: "string"
+      example: "2026-04-20T12:00:00Z"
+      format: "date-time"
+    sizeBytes:
+      type: "integer"
+      minimum: 0
+      example: 2
+    labels:
+      type: "array"
+      items:
+        type: "string"
+        example: "INBOX"
+    starred:
+      type: "boolean"
+      example: true
+    unread:
+      type: "boolean"
+      example: true
+    hasAttachment:
+      type: "boolean"
+      example: true
+CandidatePage:
+  type: "object"
+  additionalProperties: false
+  required: ["items"]
+  properties:
+    items:
+      type: "array"
+      items:
+        $ref: "./mail-processing.yaml#/Candidate"
+    nextPageToken:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+Batch:
+  type: "object"
+  additionalProperties: false
+  required: ["gmailMessageIds"]
+  properties:
+    gmailMessageIds:
+      type: "array"
+      items:
+        type: "string"
+        example: "example-01"
+        minLength: 1
+        maxLength: 128
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+Classification:
+  type: "object"
+  additionalProperties: false
+  required: ["gmailMessageId", "status"]
+  properties:
+    gmailMessageId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    status:
+      type: "string"
+      enum: ["classified", "uncertain", "invalid", "unavailable"]
+      example: "classified"
+    categoryId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    confidenceScore:
+      type: "number"
+      minimum: 0
+      maximum: 1
+      example: 0.91
+ClassificationBatch:
+  type: "object"
+  additionalProperties: false
+  required: ["items"]
+  properties:
+    items:
+      type: "array"
+      items:
+        $ref: "./mail-processing.yaml#/Classification"
+TrashBatch:
+  type: "object"
+  additionalProperties: false
+  required: ["items"]
+  properties:
+    items:
+      type: "array"
+      items:
+        type: "object"
+        additionalProperties: false
+        required: ["gmailMessageId", "outcome"]
+        properties:
+          gmailMessageId:
+            type: "string"
+            example: "example-01"
+            minLength: 1
+            maxLength: 128
+          outcome:
+            type: "string"
+            enum: ["trashed", "already_trashed", "failed"]
+            example: "trashed"
+          errorCode:
+            type: "string"
+            enum: ["missing", "rate_limited", "provider_unavailable", "ineligible"]
+            example: "missing"

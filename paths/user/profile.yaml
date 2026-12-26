@@ -1,0 +1,91 @@
+profile:
+  get:
+    tags: ["Profile"]
+    summary: "View own profile"
+    description: "Resolve USER or ADMIN solely from the authenticated subject."
+    operationId: "getOwnProfile"
+    security:
+      -
+        Bearer: []
+    responses:
+      "200":
+        description: "View own profile succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/profile.yaml#/Profile"
+            examples:
+              sample:
+                $ref: "../../components/examples/profile.yaml#/Profile"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+  patch:
+    tags: ["Profile"]
+    summary: "Update own profile"
+    description: "Change the display name for the authenticated subject. Reject conflicting account state with 409."
+    operationId: "updateOwnProfile"
+    security:
+      -
+        Bearer: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/profile.yaml#/ProfileUpdate"
+          examples:
+            sample:
+              $ref: "../../components/examples/profile.yaml#/ProfileUpdate"
+    responses:
+      "200":
+        description: "Update own profile succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/profile.yaml#/Profile"
+            examples:
+              sample:
+                $ref: "../../components/examples/profile.yaml#/Profile"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"
+profile_password:
+  post:
+    tags: ["Profile"]
+    summary: "Change own password"
+    description: "Verify current password and revoke all sessions on success. Incorrect current password returns 403."
+    operationId: "changeOwnPassword"
+    security:
+      -
+        Bearer: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/profile.yaml#/PasswordChange"
+          examples:
+            sample:
+              $ref: "../../components/examples/profile.yaml#/PasswordChange"
+    responses:
+      "204":
+        description: "Change own password succeeded."
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"

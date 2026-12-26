@@ -1,0 +1,54 @@
+PasswordChange:
+  type: "object"
+  additionalProperties: false
+  required: ["currentPassword", "newPassword"]
+  properties:
+    currentPassword:
+      type: "string"
+      example: "<current-password>"
+      minLength: 1
+      writeOnly: true
+      format: "password"
+    newPassword:
+      type: "string"
+      example: "<sample-passphrase>"
+      minLength: 15
+      maxLength: 128
+      writeOnly: true
+      format: "password"
+Profile:
+  type: "object"
+  additionalProperties: false
+  required: ["userId", "email", "emailVerified", "displayName", "role"]
+  properties:
+    userId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    email:
+      type: "string"
+      example: "alex@example.com"
+      format: "email"
+    emailVerified:
+      type: "boolean"
+      example: true
+    displayName:
+      type: "string"
+      example: "Alex Morgan"
+      minLength: 1
+      maxLength: 100
+    role:
+      type: "string"
+      enum: ["USER", "ADMIN"]
+      example: "USER"
+ProfileUpdate:
+  type: "object"
+  additionalProperties: false
+  required: ["displayName"]
+  properties:
+    displayName:
+      type: "string"
+      example: "Alex Morgan"
+      minLength: 1
+      maxLength: 100

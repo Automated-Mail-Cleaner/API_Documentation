@@ -1,0 +1,39 @@
+classification_statistics:
+  get:
+    tags: ["Classification Monitoring"]
+    summary: "Inspect classification outcomes"
+    description: "ADMIN only. Aggregate item counts by outcome and category. Default to the past 24 hours, maximum 31 days. Invalid ranges return 400. Suppress message identifiers, subjects, prompts and model text."
+    operationId: "getClassificationStatistics"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        $ref: "../../components/parameters/filtering.yaml#/from"
+      -
+        $ref: "../../components/parameters/filtering.yaml#/to"
+      -
+        name: "categoryId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "query"
+        required: false
+    responses:
+      "200":
+        description: "Inspect classification outcomes succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/classification-monitoring.yaml#/ClassificationSummary"
+            examples:
+              sample:
+                $ref: "../../components/examples/classification-monitoring.yaml#/ClassificationSummary"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"

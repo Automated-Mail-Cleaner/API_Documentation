@@ -1,0 +1,17 @@
+PreviewPage:
+  value:
+    items:
+      -
+        candidate:
+          gmailMessageId: "example-01"
+          senderEmail: "alex@example.com"
+          senderDomain: "example.com"
+          subject: "Monthly update"
+          receivedAt: "2026-04-20T12:00:00Z"
+          sizeBytes: 2
+          labels: ["INBOX"]
+          starred: true
+          unread: true
+          hasAttachment: true
+        plannedAction: "keep"
+        classificationSource: "safety_filter"

@@ -1,6 +1,6 @@
-# MailCleaner API documentation (Member 2)
+# MailCleaner API documentation (Members 1 and 2)
 
-Start with the [Member 2 API inventory](docs/member-2-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The 40 draft operations cover Member 2's **User Configuration & Automation** (22 User + 1 Internal) and **Admin System Administration, Job Management & Monitoring** (17 Admin) scopes.
+Review the [Member 1 API inventory](docs/member-1-api-list.md), [Member 1 integration contracts](docs/member-1-integrations.md) and the [Member 2 API inventory](docs/member-2-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The original 40 draft operations cover Member 2's **User Configuration & Automation** (22 User + 1 Internal) and **Admin System Administration, Job Management & Monitoring** (17 Admin) scopes.
 
 ## Review locally
 
@@ -9,10 +9,10 @@ Open this directory in VS Code and choose **Open with Live Server** on `index.ht
 ## Layout and collaboration
 
 - `openapi.yaml` indexes role-specific Path Items under `paths/` (`paths/user/` for authenticated user endpoints `/api/v1/user/...`, `paths/admin/` for admin endpoints `/api/v1/admin/...`, and `paths/internal/` for background scheduler endpoints `/api/v1/internal/...`).
-- `components/` contains domain schemas, examples, security schemes, error responses, query parameters and request headers.
+- Each feature has its own path module, with matching files in `components/schemas/` and `components/examples/`. For example, profile operations live in `paths/user/profile.yaml`, with their models and examples in the corresponding `profile.yaml` files. Features reference shared components directly, including pagination, security schemes and error responses.
 - `docs/` contains the Member 2 API inventory, API guidelines, Member 1 <-> Member 2 integration contracts, outbound email/scheduler interfaces, and asynchronous job update conventions.
 
-Work on a feature branch per module. Add a named Path Item in the appropriate `paths/` module, reference it from `openapi.yaml`, and update `docs/member-2-api-list.md` in the same pull request. Give each method a unique `operationId`. Add reusable models in `components/schemas` and examples in `components/examples`. Resolve `$ref` paths relative to the containing file. Validate with `spectral lint openapi.yaml --fail-severity=error` and inspect Swagger UI before merging. Use `/api/v1`, plural resource nouns, kebab-case paths and camelCase JSON fields.
+Work on a feature branch per module. Add a named Path Item in the appropriate `paths/` module, reference it from `openapi.yaml`, and update the owning member’s API inventory in the same pull request. Give each method a unique `operationId`. Add reusable models in `components/schemas` and examples in `components/examples`. Resolve `$ref` paths relative to the containing file. Validate with `spectral lint openapi.yaml --fail-severity=error` and inspect Swagger UI before merging. Use `/api/v1`, plural resource nouns, kebab-case paths and camelCase JSON fields.
 
 ## Hosting
 

@@ -1,0 +1,8 @@
+Authorization:
+  value:
+    authorizationUrl: "https://accounts.google.com/o/oauth2/v2/auth"
+Connection:
+  value:
+    connectionState: "connected"
+    mailboxId: "mailbox-01"
+    mailboxEmail: "alex@example.com"

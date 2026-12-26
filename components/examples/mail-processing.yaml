@@ -1,0 +1,33 @@
+ScanOptions:
+  value: {}
+CandidatePage:
+  value:
+    items:
+      -
+        gmailMessageId: "example-01"
+        senderEmail: "alex@example.com"
+        senderDomain: "example.com"
+        subject: "Monthly update"
+        receivedAt: "2026-04-20T12:00:00Z"
+        sizeBytes: 2
+        labels: ["INBOX"]
+        starred: true
+        unread: true
+        hasAttachment: true
+Batch:
+  value:
+    gmailMessageIds: ["example-01"]
+ClassificationBatch:
+  value:
+    items:
+      -
+        gmailMessageId: "example-01"
+        status: "classified"
+        categoryId: "promotions"
+        confidenceScore: 0.91
+TrashBatch:
+  value:
+    items:
+      -
+        gmailMessageId: "example-01"
+        outcome: "trashed"

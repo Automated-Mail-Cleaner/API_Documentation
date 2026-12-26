@@ -1,0 +1,26 @@
+CategoryPage:
+  value:
+    items:
+      -
+        categoryId: "example-01"
+        name: "Subscriptions"
+        description: "Subscription updates"
+        active: true
+    page:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1
+CategoryInput:
+  value:
+    name: "Subscriptions"
+    description: "Subscription updates"
+Category:
+  value:
+    categoryId: "example-01"
+    name: "Subscriptions"
+    description: "Subscription updates"
+    active: true
+CategoryUpdate:
+  value:
+    active: false

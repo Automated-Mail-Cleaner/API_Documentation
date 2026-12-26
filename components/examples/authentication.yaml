@@ -1,0 +1,24 @@
+Registration:
+  value:
+    email: "alex@example.com"
+    password: "<sample-passphrase>"
+    displayName: "Alex Morgan"
+Verification:
+  value:
+    proof: "<verification-proof>"
+Credentials:
+  value:
+    email: "alex@example.com"
+    password: "<current-password>"
+Session:
+  value:
+    accessToken: "<application-jwt>"
+    tokenType: "Bearer"
+    expiresIn: 900
+EmailRequest:
+  value:
+    email: "alex@example.com"
+PasswordReset:
+  value:
+    resetToken: "<single-use-proof>"
+    newPassword: "<sample-passphrase>"

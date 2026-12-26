@@ -1,0 +1,45 @@
+ClassificationSummary:
+  type: "object"
+  additionalProperties: false
+  required: ["start", "end", "classified", "uncertain", "invalid", "unavailable", "byCategory"]
+  properties:
+    start:
+      type: "string"
+      example: "2026-04-20T12:00:00Z"
+      format: "date-time"
+    end:
+      type: "string"
+      example: "2026-04-20T12:00:00Z"
+      format: "date-time"
+    classified:
+      type: "integer"
+      minimum: 0
+      example: 2
+    uncertain:
+      type: "integer"
+      minimum: 0
+      example: 2
+    invalid:
+      type: "integer"
+      minimum: 0
+      example: 2
+    unavailable:
+      type: "integer"
+      minimum: 0
+      example: 2
+    byCategory:
+      type: "array"
+      items:
+        type: "object"
+        additionalProperties: false
+        required: ["categoryId", "count"]
+        properties:
+          categoryId:
+            type: "string"
+            example: "example-01"
+            minLength: 1
+            maxLength: 128
+          count:
+            type: "integer"
+            minimum: 0
+            example: 2

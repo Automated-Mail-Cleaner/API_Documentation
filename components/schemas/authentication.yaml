@@ -1,0 +1,85 @@
+Credentials:
+  type: "object"
+  additionalProperties: false
+  required: ["email", "password"]
+  properties:
+    email:
+      type: "string"
+      example: "alex@example.com"
+      format: "email"
+    password:
+      type: "string"
+      example: "<current-password>"
+      minLength: 1
+      writeOnly: true
+      format: "password"
+Registration:
+  type: "object"
+  additionalProperties: false
+  required: ["email", "password", "displayName"]
+  properties:
+    email:
+      type: "string"
+      example: "alex@example.com"
+      format: "email"
+    password:
+      type: "string"
+      example: "<sample-passphrase>"
+      minLength: 15
+      maxLength: 128
+      writeOnly: true
+      format: "password"
+    displayName:
+      type: "string"
+      example: "Alex Morgan"
+      minLength: 1
+      maxLength: 100
+EmailRequest:
+  type: "object"
+  additionalProperties: false
+  required: ["email"]
+  properties:
+    email:
+      type: "string"
+      example: "alex@example.com"
+      format: "email"
+PasswordReset:
+  type: "object"
+  additionalProperties: false
+  required: ["resetToken", "newPassword"]
+  properties:
+    resetToken:
+      type: "string"
+      example: "<single-use-proof>"
+      writeOnly: true
+    newPassword:
+      type: "string"
+      example: "<sample-passphrase>"
+      minLength: 15
+      maxLength: 128
+      writeOnly: true
+      format: "password"
+Session:
+  type: "object"
+  additionalProperties: false
+  required: ["accessToken", "tokenType", "expiresIn"]
+  properties:
+    accessToken:
+      type: "string"
+      example: "<application-jwt>"
+    tokenType:
+      type: "string"
+      enum: ["Bearer"]
+      example: "Bearer"
+    expiresIn:
+      type: "integer"
+      const: 900
+Verification:
+  type: "object"
+  additionalProperties: false
+  required: ["proof"]
+  properties:
+    proof:
+      type: "string"
+      example: "<verification-proof>"
+      writeOnly: true
