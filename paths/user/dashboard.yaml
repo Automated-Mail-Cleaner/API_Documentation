@@ -1,0 +1,75 @@
+dashboard_overview:
+  get:
+    tags:
+    - Dashboard & Statistics
+    operationId: getDashboardOverview
+    summary: Read dashboard overview
+    description: Returns high-level KPIs (total emails cleaned, storage freed, run success counts, AI
+      calls saved by whitelist/blacklist rules, active rule counts), live automation status, and the 5
+      most recent cleaning runs.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/dashboard.yaml#/DashboardOverview
+            examples:
+              sample:
+                $ref: ../../components/examples/dashboard.yaml#/DashboardOverview
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+dashboard_statistics:
+  get:
+    tags:
+    - Dashboard & Statistics
+    operationId: getCleaningStatistics
+    summary: Read cleaning statistics and trends
+    description: Aggregates cleaning metrics within the requested date range, including time-series
+      trends (by day, week, or month), category breakdown, AI vs whitelist/blacklist breakdown, and top
+      cleaned senders or domains.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    - in: query
+      name: from
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-01T00:00:00Z'
+      description: Inclusive start timestamp (RFC 3339).
+    - in: query
+      name: to
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-30T23:59:59Z'
+      description: Exclusive end timestamp (RFC 3339). Must follow from.
+    - $ref: ../../components/parameters/filtering.yaml#/granularity
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/dashboard.yaml#/CleaningStatistics
+            examples:
+              sample:
+                $ref: ../../components/examples/dashboard.yaml#/CleaningStatistics
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

@@ -1,0 +1,203 @@
+TimeGranularity:
+  type: string
+  enum:
+  - day
+  - week
+  - month
+  example: week
+DashboardOverview:
+  type: object
+  additionalProperties: false
+  properties:
+    mailboxId:
+      type: string
+      example: mbx-01
+    mailboxEmail:
+      type: string
+      format: email
+      example: khaiser.user@gmail.com
+    automationStatus:
+      $ref: ./automation.yaml#/AutomationStatus
+    totals:
+      type: object
+      additionalProperties: false
+      properties:
+        totalRuns:
+          type: integer
+          minimum: 0
+          example: 18
+        successfulRuns:
+          type: integer
+          minimum: 0
+          example: 17
+        failedRuns:
+          type: integer
+          minimum: 0
+          example: 1
+        totalEmailsCleaned:
+          type: integer
+          minimum: 0
+          example: 1420
+        totalStorageFreedBytes:
+          type: integer
+          minimum: 0
+          example: 245890120
+        aiCallsSavedByRules:
+          type: integer
+          minimum: 0
+          example: 512
+          description: Total emails resolved directly by whitelist/blacklist rules without invoking the AI classifier.
+        activeWhitelistRules:
+          type: integer
+          minimum: 0
+          example: 12
+        activeBlacklistRules:
+          type: integer
+          minimum: 0
+          example: 24
+      required:
+      - totalRuns
+      - successfulRuns
+      - failedRuns
+      - totalEmailsCleaned
+      - totalStorageFreedBytes
+      - aiCallsSavedByRules
+      - activeWhitelistRules
+      - activeBlacklistRules
+    recentRuns:
+      type: array
+      maxItems: 5
+      items:
+        $ref: ./history.yaml#/CleaningRunSummary
+  required:
+  - mailboxId
+  - mailboxEmail
+  - automationStatus
+  - totals
+  - recentRuns
+StatisticsBucket:
+  type: object
+  additionalProperties: false
+  properties:
+    periodStart:
+      type: string
+      format: date-time
+      example: '2026-04-13T00:00:00Z'
+    periodEnd:
+      type: string
+      format: date-time
+      example: '2026-04-20T00:00:00Z'
+    runsCount:
+      type: integer
+      minimum: 0
+      example: 2
+    emailsScanned:
+      type: integer
+      minimum: 0
+      example: 430
+    emailsCleaned:
+      type: integer
+      minimum: 0
+      example: 168
+    storageFreedBytes:
+      type: integer
+      minimum: 0
+      example: 28501760
+  required:
+  - periodStart
+  - periodEnd
+  - runsCount
+  - emailsScanned
+  - emailsCleaned
+  - storageFreedBytes
+TopCleanedSenderMetric:
+  type: object
+  additionalProperties: false
+  properties:
+    senderOrDomain:
+      type: string
+      example: promo.example.com
+    emailsCleaned:
+      type: integer
+      minimum: 0
+      example: 94
+    storageFreedBytes:
+      type: integer
+      minimum: 0
+      example: 16204000
+    isBlacklisted:
+      type: boolean
+      example: true
+  required:
+  - senderOrDomain
+  - emailsCleaned
+  - storageFreedBytes
+  - isBlacklisted
+CleaningStatistics:
+  type: object
+  additionalProperties: false
+  properties:
+    mailboxId:
+      type: string
+      example: mbx-01
+    from:
+      type: string
+      format: date-time
+      example: '2026-04-01T00:00:00Z'
+    to:
+      type: string
+      format: date-time
+      example: '2026-04-30T23:59:59Z'
+    granularity:
+      $ref: ./dashboard.yaml#/TimeGranularity
+    totalEmailsCleaned:
+      type: integer
+      minimum: 0
+      example: 642
+    totalStorageFreedBytes:
+      type: integer
+      minimum: 0
+      example: 108450900
+    classificationBreakdown:
+      type: object
+      additionalProperties: false
+      properties:
+        aiModelCleaned:
+          type: integer
+          minimum: 0
+          example: 390
+        blacklistCleaned:
+          type: integer
+          minimum: 0
+          example: 252
+        whitelistKept:
+          type: integer
+          minimum: 0
+          example: 145
+      required:
+      - aiModelCleaned
+      - blacklistCleaned
+      - whitelistKept
+    categoryBreakdown:
+      type: array
+      items:
+        $ref: ./history.yaml#/CategoryCount
+    timeSeries:
+      type: array
+      items:
+        $ref: ./dashboard.yaml#/StatisticsBucket
+    topCleanedSenders:
+      type: array
+      items:
+        $ref: ./dashboard.yaml#/TopCleanedSenderMetric
+  required:
+  - mailboxId
+  - from
+  - to
+  - granularity
+  - totalEmailsCleaned
+  - totalStorageFreedBytes
+  - classificationBreakdown
+  - categoryBreakdown
+  - timeSeries
+  - topCleanedSenders

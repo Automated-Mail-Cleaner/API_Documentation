@@ -1,0 +1,74 @@
+openapi: 3.1.0
+
+info:
+  title: MailCleaner | Member 2 API contracts
+  version: 0.1.0
+  description: >
+    Design-first OpenAPI 3.1 contracts for Member 2 (Configuration & Automation):
+    Cleaning Settings, Whitelist/Blacklist Sender Rules, Automatic Cleaning & Email Reporting,
+    Cleaning History & Details, and Dashboard & Statistics.
+    Examples use synthetic identifiers.
+  contact:
+    name: MailCleaner Development Team (Member 2)
+
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+
+tags:
+  - name: Cleaning Settings
+    description: Manage email categories, cleaning schedules, automation toggle, report email toggle, and safety filters.
+  - name: Sender Rules
+    description: Manage sender/domain whitelist (always keep) and blacklist (prioritize clean) rules to reduce AI classification overhead.
+  - name: Automation & Reporting
+    description: Monitor automation status, toggle or trigger automatic cleaning runs, and manage post-cleaning email reports.
+  - name: Cleaning History
+    description: Inspect past cleaning runs, run summaries, and per-email classification and action logs.
+  - name: Dashboard & Statistics
+    description: Aggregated cleaning KPIs, automation readiness, time-series trends, and top cleaned senders.
+
+security:
+  - Bearer: []
+
+paths:
+  /api/v1/cleaning-settings:
+    $ref: ./paths/user/cleaning-settings.yaml#/cleaning_settings
+  /api/v1/cleaning-settings/reset:
+    $ref: ./paths/user/cleaning-settings.yaml#/cleaning_settings_reset
+  /api/v1/sender-rules:
+    $ref: ./paths/user/sender-rules.yaml#/sender_rules
+  /api/v1/sender-rules/{ruleId}:
+    $ref: ./paths/user/sender-rules.yaml#/sender_rules_ruleId
+  /api/v1/sender-rules/batch:
+    $ref: ./paths/user/sender-rules.yaml#/sender_rules_batch
+  /api/v1/sender-rules/batch-delete:
+    $ref: ./paths/user/sender-rules.yaml#/sender_rules_batch_delete
+  /api/v1/automation/status:
+    $ref: ./paths/user/automation.yaml#/automation_status
+  /api/v1/automation/state:
+    $ref: ./paths/user/automation.yaml#/automation_state
+  /api/v1/automation/runs:
+    $ref: ./paths/user/automation.yaml#/automation_runs
+  /api/v1/automation/runs/{runId}/cancel:
+    $ref: ./paths/user/automation.yaml#/automation_runs_runId_cancel
+  /api/v1/cleaning-history:
+    $ref: ./paths/user/history.yaml#/cleaning_history
+  /api/v1/cleaning-history/{runId}:
+    $ref: ./paths/user/history.yaml#/cleaning_history_runId
+  /api/v1/cleaning-history/{runId}/emails:
+    $ref: ./paths/user/history.yaml#/cleaning_history_runId_emails
+  /api/v1/cleaning-history/{runId}/report-email:
+    $ref: ./paths/user/automation.yaml#/cleaning_history_runId_report_email
+  /api/v1/dashboard/overview:
+    $ref: ./paths/user/dashboard.yaml#/dashboard_overview
+  /api/v1/dashboard/statistics:
+    $ref: ./paths/user/dashboard.yaml#/dashboard_statistics
+  /api/v1/internal/automation/dispatch:
+    $ref: ./paths/internal/automation.yaml#/dispatch
+
+components:
+  securitySchemes:
+    Bearer:
+      $ref: ./components/security/security-schemes.yaml#/Bearer
+    InternalApiKey:
+      $ref: ./components/security/security-schemes.yaml#/InternalApiKey

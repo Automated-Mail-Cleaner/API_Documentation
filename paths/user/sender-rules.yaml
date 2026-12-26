@@ -1,0 +1,241 @@
+sender_rules:
+  get:
+    tags:
+    - Sender Rules
+    operationId: listSenderRules
+    summary: List whitelist and blacklist sender rules
+    description: Returns paginated whitelist/blacklist entries for the target mailbox. Supports filtering
+      by ruleType (whitelist/blacklist), matchType (email/domain), and substring search q. Newest first.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/ruleType
+    - $ref: ../../components/parameters/filtering.yaml#/matchType
+    - $ref: ../../components/parameters/filtering.yaml#/q
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/sender-rules.yaml#/SenderRulePage
+            examples:
+              sample:
+                $ref: ../../components/examples/sender-rules.yaml#/SenderRulePage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  post:
+    tags:
+    - Sender Rules
+    operationId: createSenderRule
+    summary: Add a whitelist or blacklist rule
+    description: Adds a sender email or domain to the whitelist (always keep) or blacklist (prioritize
+      cleaning), bypassing AI classification for matching emails. Value is normalized to lowercase.
+      Returns 409 if the same normalized value already exists in either list for this mailbox.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/sender-rules.yaml#/CreateSenderRuleRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/sender-rules.yaml#/CreateSenderRuleRequest
+    responses:
+      '201':
+        description: Rule created.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/sender-rules.yaml#/SenderRule
+            examples:
+              sample:
+                $ref: ../../components/examples/sender-rules.yaml#/SenderRule
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+sender_rules_ruleId:
+  get:
+    tags:
+    - Sender Rules
+    operationId: getSenderRule
+    summary: Read a sender rule
+    description: Returns a single whitelist or blacklist rule owned by the authenticated user.
+    parameters:
+    - in: path
+      name: ruleId
+      required: true
+      schema:
+        type: string
+        example: rul-204
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/sender-rules.yaml#/SenderRule
+            examples:
+              sample:
+                $ref: ../../components/examples/sender-rules.yaml#/SenderRule
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  patch:
+    tags:
+    - Sender Rules
+    operationId: updateSenderRule
+    summary: Update a sender rule
+    description: Updates ruleType (e.g. moving a sender from blacklist to whitelist), note, or enabled state.
+    parameters:
+    - in: path
+      name: ruleId
+      required: true
+      schema:
+        type: string
+        example: rul-204
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/sender-rules.yaml#/UpdateSenderRuleRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/sender-rules.yaml#/UpdateSenderRuleRequest
+    responses:
+      '200':
+        description: Rule updated.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/sender-rules.yaml#/SenderRule
+            examples:
+              sample:
+                $ref: ../../components/examples/sender-rules.yaml#/SenderRule
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  delete:
+    tags:
+    - Sender Rules
+    operationId: deleteSenderRule
+    summary: Delete a sender rule
+    description: Permanently removes a whitelist or blacklist rule. Historical cleaning logs remain intact.
+    parameters:
+    - in: path
+      name: ruleId
+      required: true
+      schema:
+        type: string
+        example: rul-204
+    responses:
+      '204':
+        description: Rule deleted.
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+sender_rules_batch:
+  post:
+    tags:
+    - Sender Rules
+    operationId: batchCreateSenderRules
+    summary: Bulk add whitelist or blacklist rules
+    description: Accepts 1 to 100 sender rules. Invalid envelope returns 400. Processes valid items
+      in input order and reports per-item outcome (created, duplicate, conflict_opposite_list, invalid).
+      Partial success returns 200.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/sender-rules.yaml#/BatchCreateSenderRulesRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/sender-rules.yaml#/BatchCreateSenderRulesRequest
+    responses:
+      '200':
+        description: Batch processed.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/sender-rules.yaml#/BatchCreateSenderRulesResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/sender-rules.yaml#/BatchCreateSenderRulesResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+sender_rules_batch_delete:
+  post:
+    tags:
+    - Sender Rules
+    operationId: batchDeleteSenderRules
+    summary: Bulk delete sender rules
+    description: Accepts 1 to 100 distinct rule IDs. Processes per item in input order. Foreign and
+      missing IDs both return not_found. Partial success returns 200.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/sender-rules.yaml#/BatchDeleteSenderRulesRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/sender-rules.yaml#/BatchDeleteSenderRulesRequest
+    responses:
+      '200':
+        description: Batch processed.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/sender-rules.yaml#/BatchDeleteSenderRulesResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/sender-rules.yaml#/BatchDeleteSenderRulesResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403

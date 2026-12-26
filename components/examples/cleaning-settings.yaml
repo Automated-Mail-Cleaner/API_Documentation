@@ -1,0 +1,54 @@
+CleaningSettings:
+  value:
+    settingsId: cfg-101
+    mailboxId: mbx-01
+    categories:
+    - spam
+    - promotions
+    - newsletters
+    action: move_to_trash
+    schedule:
+      frequency: weekly
+      timeOfDay: '02:00'
+      dayOfWeek: sunday
+      dayOfMonth: null
+      timezone: Asia/Ho_Chi_Minh
+    automationEnabled: true
+    sendReportEmail: true
+    reportEmailAddress: khaiser.user@gmail.com
+    safetyFilters:
+      minAgeDays: 30
+      excludeStarred: true
+      excludeUnread: false
+      excludeWithAttachments: false
+      confidenceThreshold: 0.85
+      maxEmailsPerRun: 500
+    nextScheduledRunAt: '2026-04-26T19:00:00Z'
+    updatedAt: '2026-04-20T09:15:00Z'
+ReplaceCleaningSettingsRequest:
+  value:
+    categories:
+    - spam
+    - promotions
+    - social
+    action: move_to_trash
+    schedule:
+      frequency: weekly
+      timeOfDay: '02:00'
+      dayOfWeek: sunday
+      dayOfMonth: null
+      timezone: Asia/Ho_Chi_Minh
+    automationEnabled: true
+    sendReportEmail: true
+    reportEmailAddress: null
+    safetyFilters:
+      minAgeDays: 14
+      excludeStarred: true
+      excludeUnread: true
+      excludeWithAttachments: false
+      confidenceThreshold: 0.85
+      maxEmailsPerRun: 300
+PatchCleaningSettingsRequest:
+  value:
+    automationEnabled: false
+    sendReportEmail: true

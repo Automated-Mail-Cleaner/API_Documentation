@@ -1,0 +1,132 @@
+cleaning_settings:
+  get:
+    tags:
+    - Cleaning Settings
+    operationId: getCleaningSettings
+    summary: Read cleaning settings
+    description: Scope to the authenticated user's active (or specified) connected Gmail mailbox. Returns
+      selected email categories, schedule, automation toggle, report email toggle, and safety filters.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cleaning-settings.yaml#/CleaningSettings
+            examples:
+              sample:
+                $ref: ../../components/examples/cleaning-settings.yaml#/CleaningSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  put:
+    tags:
+    - Cleaning Settings
+    operationId: replaceCleaningSettings
+    summary: Replace cleaning settings
+    description: Replaces the full cleaning configuration for the target mailbox and recomputes nextScheduledRunAt.
+      Validates schedule consistency (dayOfWeek for weekly/biweekly, dayOfMonth for monthly) and IANA timezone.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cleaning-settings.yaml#/ReplaceCleaningSettingsRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/cleaning-settings.yaml#/ReplaceCleaningSettingsRequest
+    responses:
+      '200':
+        description: Settings replaced.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cleaning-settings.yaml#/CleaningSettings
+            examples:
+              sample:
+                $ref: ../../components/examples/cleaning-settings.yaml#/CleaningSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+  patch:
+    tags:
+    - Cleaning Settings
+    operationId: updateCleaningSettings
+    summary: Partially update cleaning settings
+    description: Updates one or more cleaning settings fields (such as toggling automationEnabled or
+      sendReportEmail, or modifying categories/schedule) without replacing untouched fields.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cleaning-settings.yaml#/PatchCleaningSettingsRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/cleaning-settings.yaml#/PatchCleaningSettingsRequest
+    responses:
+      '200':
+        description: Settings updated.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cleaning-settings.yaml#/CleaningSettings
+            examples:
+              sample:
+                $ref: ../../components/examples/cleaning-settings.yaml#/CleaningSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+cleaning_settings_reset:
+  post:
+    tags:
+    - Cleaning Settings
+    operationId: resetCleaningSettings
+    summary: Reset cleaning settings to defaults
+    description: Restores safe default cleaning settings (automation disabled, spam/promotions selected,
+      excludeStarred enabled, minAgeDays 30, confidenceThreshold 0.85). Does not remove whitelist or blacklist rules.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    responses:
+      '200':
+        description: Settings restored to defaults.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/cleaning-settings.yaml#/CleaningSettings
+            examples:
+              sample:
+                $ref: ../../components/examples/cleaning-settings.yaml#/CleaningSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

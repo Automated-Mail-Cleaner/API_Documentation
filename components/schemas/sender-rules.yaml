@@ -1,0 +1,208 @@
+RuleType:
+  type: string
+  enum:
+  - whitelist
+  - blacklist
+  example: whitelist
+  description: >
+    whitelist: always keep emails from this sender/domain (bypass AI classification).
+    blacklist: prioritize cleaning emails from this sender/domain (bypass AI classification).
+MatchType:
+  type: string
+  enum:
+  - email
+  - domain
+  example: domain
+  description: Whether the rule matches an exact sender email address or an entire sender domain.
+SenderRule:
+  type: object
+  additionalProperties: false
+  properties:
+    ruleId:
+      type: string
+      example: rul-204
+    mailboxId:
+      type: string
+      example: mbx-01
+    ruleType:
+      $ref: ./sender-rules.yaml#/RuleType
+    matchType:
+      $ref: ./sender-rules.yaml#/MatchType
+    value:
+      type: string
+      minLength: 3
+      maxLength: 255
+      example: company.com
+      description: Normalized lowercase email address (e.g. boss@company.com) or domain (e.g. company.com).
+    note:
+      type:
+      - string
+      - 'null'
+      maxLength: 255
+      example: Internal company emails - never delete
+    enabled:
+      type: boolean
+      example: true
+    hitCount:
+      type: integer
+      minimum: 0
+      example: 42
+      description: Total number of emails matched by this rule across completed cleaning runs.
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-10T08:00:00Z'
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-18T10:30:00Z'
+  required:
+  - ruleId
+  - mailboxId
+  - ruleType
+  - matchType
+  - value
+  - enabled
+  - hitCount
+  - createdAt
+  - updatedAt
+CreateSenderRuleRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    ruleType:
+      $ref: ./sender-rules.yaml#/RuleType
+    matchType:
+      $ref: ./sender-rules.yaml#/MatchType
+    value:
+      type: string
+      minLength: 3
+      maxLength: 255
+      example: promo.example.com
+    note:
+      type:
+      - string
+      - 'null'
+      maxLength: 255
+      example: Aggressive marketing domain
+  required:
+  - ruleType
+  - matchType
+  - value
+UpdateSenderRuleRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    ruleType:
+      $ref: ./sender-rules.yaml#/RuleType
+    note:
+      type:
+      - string
+      - 'null'
+      maxLength: 255
+    enabled:
+      type: boolean
+SenderRulePage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./sender-rules.yaml#/SenderRule
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+BatchCreateSenderRulesRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    rules:
+      type: array
+      minItems: 1
+      maxItems: 100
+      items:
+        $ref: ./sender-rules.yaml#/CreateSenderRuleRequest
+  required:
+  - rules
+BatchCreateItemResult:
+  type: object
+  additionalProperties: false
+  properties:
+    value:
+      type: string
+      example: promo.example.com
+    outcome:
+      type: string
+      enum:
+      - created
+      - duplicate
+      - conflict_opposite_list
+      - invalid
+      example: created
+    ruleId:
+      type:
+      - string
+      - 'null'
+      example: rul-205
+    message:
+      type:
+      - string
+      - 'null'
+      example: null
+  required:
+  - value
+  - outcome
+BatchCreateSenderRulesResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    results:
+      type: array
+      items:
+        $ref: ./sender-rules.yaml#/BatchCreateItemResult
+  required:
+  - results
+BatchDeleteSenderRulesRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    ruleIds:
+      type: array
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+      items:
+        type: string
+        example: rul-204
+  required:
+  - ruleIds
+BatchDeleteItemResult:
+  type: object
+  additionalProperties: false
+  properties:
+    ruleId:
+      type: string
+      example: rul-204
+    outcome:
+      type: string
+      enum:
+      - deleted
+      - not_found
+      example: deleted
+  required:
+  - ruleId
+  - outcome
+BatchDeleteSenderRulesResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    results:
+      type: array
+      items:
+        $ref: ./sender-rules.yaml#/BatchDeleteItemResult
+  required:
+  - results

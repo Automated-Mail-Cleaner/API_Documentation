@@ -1,0 +1,85 @@
+SenderRule:
+  value:
+    ruleId: rul-204
+    mailboxId: mbx-01
+    ruleType: whitelist
+    matchType: domain
+    value: company.com
+    note: Internal company emails - never delete
+    enabled: true
+    hitCount: 42
+    createdAt: '2026-04-10T08:00:00Z'
+    updatedAt: '2026-04-18T10:30:00Z'
+CreateSenderRuleRequest:
+  value:
+    ruleType: blacklist
+    matchType: domain
+    value: promo.example.com
+    note: Aggressive marketing domain
+UpdateSenderRuleRequest:
+  value:
+    ruleType: whitelist
+    note: Moved to whitelist after order confirmation arrived from this sender
+    enabled: true
+SenderRulePage:
+  value:
+    items:
+    - ruleId: rul-204
+      mailboxId: mbx-01
+      ruleType: whitelist
+      matchType: domain
+      value: company.com
+      note: Internal company emails - never delete
+      enabled: true
+      hitCount: 42
+      createdAt: '2026-04-10T08:00:00Z'
+      updatedAt: '2026-04-18T10:30:00Z'
+    - ruleId: rul-205
+      mailboxId: mbx-01
+      ruleType: blacklist
+      matchType: email
+      value: deals@promo.example.com
+      note: Daily flash sale spam
+      enabled: true
+      hitCount: 19
+      createdAt: '2026-04-11T09:00:00Z'
+      updatedAt: '2026-04-19T19:03:00Z'
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 2
+      totalPages: 1
+BatchCreateSenderRulesRequest:
+  value:
+    rules:
+    - ruleType: whitelist
+      matchType: email
+      value: hr@company.com
+      note: HR notifications
+    - ruleType: blacklist
+      matchType: domain
+      value: ads.spammy.net
+      note: Unwanted ads
+BatchCreateSenderRulesResponse:
+  value:
+    results:
+    - value: hr@company.com
+      outcome: created
+      ruleId: rul-210
+      message: null
+    - value: ads.spammy.net
+      outcome: duplicate
+      ruleId: rul-202
+      message: Rule already exists in blacklist.
+BatchDeleteSenderRulesRequest:
+  value:
+    ruleIds:
+    - rul-204
+    - rul-205
+BatchDeleteSenderRulesResponse:
+  value:
+    results:
+    - ruleId: rul-204
+      outcome: deleted
+    - ruleId: rul-205
+      outcome: deleted

@@ -1,0 +1,104 @@
+cleaning_history:
+  get:
+    tags:
+    - Cleaning History
+    operationId: listCleaningHistory
+    summary: List cleaning history runs
+    description: Returns paginated cleaning history runs owned by the authenticated user. Newest first
+      (startedAt descending, then runId descending). Supports filtering by mailbox, status, triggerType,
+      date range, and optional field selection.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/runStatus
+    - $ref: ../../components/parameters/filtering.yaml#/triggerType
+    - $ref: ../../components/parameters/filtering.yaml#/from
+    - $ref: ../../components/parameters/filtering.yaml#/to
+    - $ref: ../../components/parameters/field-selection.yaml#/historyFields
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/history.yaml#/CleaningRunPage
+            examples:
+              sample:
+                $ref: ../../components/examples/history.yaml#/CleaningRunPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+cleaning_history_runId:
+  get:
+    tags:
+    - Cleaning History
+    operationId: getCleaningHistoryDetail
+    summary: Read cleaning run details
+    description: Returns full details for a single cleaning run, including whitelist/blacklist bypass counts,
+      AI classification counts, category breakdown, storage freed, report email status, and any error summary.
+    parameters:
+    - in: path
+      name: runId
+      required: true
+      schema:
+        type: string
+        example: run-9011
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/history.yaml#/CleaningRunDetail
+            examples:
+              sample:
+                $ref: ../../components/examples/history.yaml#/CleaningRunDetail
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+cleaning_history_runId_emails:
+  get:
+    tags:
+    - Cleaning History
+    operationId: listCleaningRunEmails
+    summary: List processed emails in a cleaning run
+    description: Returns paginated email items evaluated during a specific cleaning run, including sender,
+      subject, classified category, whether AI or whitelist/blacklist decided the outcome, confidence score,
+      and action taken.
+    parameters:
+    - in: path
+      name: runId
+      required: true
+      schema:
+        type: string
+        example: run-9011
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/emailCategory
+    - $ref: ../../components/parameters/filtering.yaml#/classificationSource
+    - $ref: ../../components/parameters/filtering.yaml#/actionTaken
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/history.yaml#/ProcessedEmailPage
+            examples:
+              sample:
+                $ref: ../../components/examples/history.yaml#/ProcessedEmailPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

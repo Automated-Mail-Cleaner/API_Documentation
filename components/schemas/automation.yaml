@@ -1,0 +1,218 @@
+MailboxConnectionState:
+  type: string
+  enum:
+  - connected
+  - token_expired
+  - disconnected
+  example: connected
+AutomationStateRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    enabled:
+      type: boolean
+      example: true
+  required:
+  - enabled
+AutomationStatus:
+  type: object
+  additionalProperties: false
+  properties:
+    mailboxId:
+      type: string
+      example: mbx-01
+    mailboxEmail:
+      type: string
+      format: email
+      example: khaiser.user@gmail.com
+    mailboxConnectionState:
+      $ref: ./automation.yaml#/MailboxConnectionState
+    automationEnabled:
+      type: boolean
+      example: true
+    sendReportEmail:
+      type: boolean
+      example: true
+    scheduleSummary:
+      type: string
+      example: Weekly on Sunday at 02:00 (Asia/Ho_Chi_Minh)
+    nextRunAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-26T19:00:00Z'
+    activeRunId:
+      type:
+      - string
+      - 'null'
+      example: null
+      description: Run ID if a cleaning job is currently queued or running.
+    lastRun:
+      oneOf:
+      - $ref: ./history.yaml#/CleaningRunSummary
+      - type: 'null'
+  required:
+  - mailboxId
+  - mailboxEmail
+  - mailboxConnectionState
+  - automationEnabled
+  - sendReportEmail
+  - scheduleSummary
+  - nextRunAt
+  - activeRunId
+TriggerCleaningRunRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    mailboxId:
+      type: string
+      example: mbx-01
+      description: Optional target mailbox ID. Defaults to primary active mailbox.
+    sendReportEmail:
+      type: boolean
+      example: true
+      description: Optional override for whether to email a summary report after this run completes.
+TriggerCleaningRunResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    runId:
+      type: string
+      example: run-9012
+    mailboxId:
+      type: string
+      example: mbx-01
+    status:
+      $ref: ./history.yaml#/CleaningRunStatus
+    triggerType:
+      $ref: ./history.yaml#/TriggerType
+    queuedAt:
+      type: string
+      format: date-time
+      example: '2026-04-20T10:00:00Z'
+  required:
+  - runId
+  - mailboxId
+  - status
+  - triggerType
+  - queuedAt
+ReportEmailDeliveryStatus:
+  type: string
+  enum:
+  - not_requested
+  - pending
+  - sent
+  - failed
+  example: sent
+SendReportEmailRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    recipientEmail:
+      type:
+      - string
+      - 'null'
+      format: email
+      example: khaiser.user@gmail.com
+      description: Optional override recipient email; defaults to configured reportEmailAddress or connected Gmail.
+ReportEmailDelivery:
+  type: object
+  additionalProperties: false
+  properties:
+    deliveryId:
+      type: string
+      example: rpt-4401
+    runId:
+      type: string
+      example: run-9011
+    recipientEmail:
+      type: string
+      format: email
+      example: khaiser.user@gmail.com
+    status:
+      $ref: ./automation.yaml#/ReportEmailDeliveryStatus
+    providerMessageId:
+      type:
+      - string
+      - 'null'
+      example: msg-smtp-77881
+    failureReason:
+      type:
+      - string
+      - 'null'
+      example: null
+    sentAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-19T19:03:12Z'
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-19T19:03:05Z'
+  required:
+  - deliveryId
+  - runId
+  - recipientEmail
+  - status
+  - createdAt
+ReportEmailStatusResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    runId:
+      type: string
+      example: run-9011
+    latestStatus:
+      $ref: ./automation.yaml#/ReportEmailDeliveryStatus
+    deliveries:
+      type: array
+      items:
+        $ref: ./automation.yaml#/ReportEmailDelivery
+  required:
+  - runId
+  - latestStatus
+  - deliveries
+InternalDispatchRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    scheduledAt:
+      type: string
+      format: date-time
+      example: '2026-04-26T19:00:00Z'
+      description: UTC reference time used by the scheduler to find due user schedules.
+    maxUsers:
+      type: integer
+      minimum: 1
+      maximum: 1000
+      default: 200
+      example: 200
+  required:
+  - scheduledAt
+InternalDispatchResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    dispatchedCount:
+      type: integer
+      minimum: 0
+      example: 14
+    skippedCount:
+      type: integer
+      minimum: 0
+      example: 2
+      description: Users skipped due to disconnected mailbox, expired OAuth token, or an already-active run.
+    runIds:
+      type: array
+      items:
+        type: string
+      example:
+      - run-9015
+      - run-9016
+  required:
+  - dispatchedCount
+  - skippedCount
+  - runIds

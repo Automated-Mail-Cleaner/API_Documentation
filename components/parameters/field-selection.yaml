@@ -1,0 +1,25 @@
+historyFields:
+  name: fields
+  in: query
+  schema:
+    type: array
+    items:
+      type: string
+      enum:
+      - runId
+      - mailboxId
+      - triggerType
+      - status
+      - totalScanned
+      - totalCleaned
+      - totalSkipped
+      - storageFreedBytes
+      - reportEmailStatus
+      - startedAt
+      - completedAt
+    uniqueItems: true
+    minItems: 1
+  description: Comma-separated cleaning history fields. Defaults to all listed fields. Unknown or repeated
+    names return 400. Pagination is always included.
+  style: form
+  explode: false

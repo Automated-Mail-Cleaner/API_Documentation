@@ -1,0 +1,36 @@
+dispatch:
+  post:
+    tags:
+    - Automation & Reporting
+    operationId: dispatchScheduledCleanings
+    summary: Dispatch due automatic cleaning jobs (internal scheduler)
+    description: Internal scheduler endpoint secured by X-Internal-Api-Key. Finds users whose
+      automationEnabled is true and nextScheduledRunAt is due at or before scheduledAt, validates
+      mailbox OAuth readiness with Member 1, and enqueues cleaning runs.
+    security:
+    - InternalApiKey: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/automation.yaml#/InternalDispatchRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/automation.yaml#/InternalDispatchRequest
+    responses:
+      '200':
+        description: Dispatch cycle completed.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/automation.yaml#/InternalDispatchResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/automation.yaml#/InternalDispatchResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503

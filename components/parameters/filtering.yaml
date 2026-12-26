@@ -1,0 +1,80 @@
+mailboxId:
+  name: mailboxId
+  in: query
+  schema:
+    type: string
+    example: mbx-01
+  description: Optional connected Gmail mailbox ID. Defaults to the user's primary active mailbox.
+ruleType:
+  name: ruleType
+  in: query
+  schema:
+    $ref: ../schemas/sender-rules.yaml#/RuleType
+  description: Filter sender rules by list type (whitelist or blacklist).
+matchType:
+  name: matchType
+  in: query
+  schema:
+    $ref: ../schemas/sender-rules.yaml#/MatchType
+  description: Filter sender rules by match granularity (email or domain).
+q:
+  name: q
+  in: query
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 255
+    example: newsletter
+  description: Case-insensitive substring search against rule value or note.
+runStatus:
+  name: status
+  in: query
+  schema:
+    $ref: ../schemas/history.yaml#/CleaningRunStatus
+  description: Filter cleaning runs by execution status.
+triggerType:
+  name: triggerType
+  in: query
+  schema:
+    $ref: ../schemas/history.yaml#/TriggerType
+  description: Filter cleaning runs by trigger source (automatic or manual).
+from:
+  name: from
+  in: query
+  schema:
+    type: string
+    format: date-time
+    example: '2026-04-01T00:00:00Z'
+  description: Inclusive start timestamp (RFC 3339).
+to:
+  name: to
+  in: query
+  schema:
+    type: string
+    format: date-time
+    example: '2026-04-30T23:59:59Z'
+  description: Exclusive end timestamp (RFC 3339). Must follow from.
+emailCategory:
+  name: category
+  in: query
+  schema:
+    $ref: ../schemas/cleaning-settings.yaml#/EmailCategory
+  description: Filter processed emails by classified category.
+classificationSource:
+  name: classificationSource
+  in: query
+  schema:
+    $ref: ../schemas/history.yaml#/ClassificationSource
+  description: Filter processed emails by whether they were classified by AI, whitelist, or blacklist.
+actionTaken:
+  name: actionTaken
+  in: query
+  schema:
+    $ref: ../schemas/history.yaml#/EmailActionTaken
+  description: Filter processed emails by action taken during cleaning.
+granularity:
+  name: granularity
+  in: query
+  schema:
+    $ref: ../schemas/dashboard.yaml#/TimeGranularity
+  description: Time bucket granularity for statistics series (day, week, or month).

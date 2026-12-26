@@ -1,0 +1,244 @@
+EmailCategory:
+  type: string
+  enum:
+  - spam
+  - promotions
+  - social
+  - newsletters
+  - updates
+  - forums
+  - notifications
+  example: promotions
+  description: Category of emails eligible for automated cleaning.
+CleaningAction:
+  type: string
+  enum:
+  - move_to_trash
+  example: move_to_trash
+  description: Action applied to matched emails. MVP supports moving to Gmail Trash.
+ScheduleFrequency:
+  type: string
+  enum:
+  - daily
+  - weekly
+  - biweekly
+  - monthly
+  example: weekly
+DayOfWeek:
+  type: string
+  enum:
+  - monday
+  - tuesday
+  - wednesday
+  - thursday
+  - friday
+  - saturday
+  - sunday
+  example: sunday
+CleaningSchedule:
+  type: object
+  additionalProperties: false
+  properties:
+    frequency:
+      $ref: ./cleaning-settings.yaml#/ScheduleFrequency
+    timeOfDay:
+      type: string
+      pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+      example: '02:00'
+      description: 24-hour local execution time (HH:mm) in the configured timezone.
+    dayOfWeek:
+      type:
+      - string
+      - 'null'
+      enum:
+      - monday
+      - tuesday
+      - wednesday
+      - thursday
+      - friday
+      - saturday
+      - sunday
+      - null
+      example: sunday
+      description: Required when frequency is weekly or biweekly; null otherwise.
+    dayOfMonth:
+      type:
+      - integer
+      - 'null'
+      minimum: 1
+      maximum: 28
+      example: null
+      description: Required when frequency is monthly (1-28 to avoid month-end drift); null otherwise.
+    timezone:
+      type: string
+      example: Asia/Ho_Chi_Minh
+      description: IANA timezone identifier used to evaluate the schedule.
+  required:
+  - frequency
+  - timeOfDay
+  - timezone
+CleaningSafetyFilters:
+  type: object
+  additionalProperties: false
+  properties:
+    minAgeDays:
+      type: integer
+      minimum: 0
+      maximum: 3650
+      default: 30
+      example: 30
+      description: Only clean emails older than this number of days.
+    excludeStarred:
+      type: boolean
+      default: true
+      example: true
+      description: Never clean starred emails.
+    excludeUnread:
+      type: boolean
+      default: false
+      example: true
+      description: Keep unread emails even if they match selected categories.
+    excludeWithAttachments:
+      type: boolean
+      default: false
+      example: false
+      description: Keep emails containing attachments.
+    confidenceThreshold:
+      type: number
+      minimum: 0.5
+      maximum: 1.0
+      default: 0.85
+      example: 0.85
+      description: Minimum AI classification confidence score required to clean an email.
+    maxEmailsPerRun:
+      type: integer
+      minimum: 1
+      maximum: 5000
+      default: 500
+      example: 500
+      description: Maximum number of emails to move to Trash in a single cleaning run.
+  required:
+  - minAgeDays
+  - excludeStarred
+  - excludeUnread
+  - excludeWithAttachments
+  - confidenceThreshold
+  - maxEmailsPerRun
+CleaningSettings:
+  type: object
+  additionalProperties: false
+  properties:
+    settingsId:
+      type: string
+      example: cfg-101
+    mailboxId:
+      type: string
+      example: mbx-01
+    categories:
+      type: array
+      items:
+        $ref: ./cleaning-settings.yaml#/EmailCategory
+      uniqueItems: true
+      minItems: 1
+      example:
+      - spam
+      - promotions
+      - newsletters
+    action:
+      $ref: ./cleaning-settings.yaml#/CleaningAction
+    schedule:
+      $ref: ./cleaning-settings.yaml#/CleaningSchedule
+    automationEnabled:
+      type: boolean
+      example: true
+    sendReportEmail:
+      type: boolean
+      example: true
+    reportEmailAddress:
+      type:
+      - string
+      - 'null'
+      format: email
+      example: khaiser.user@gmail.com
+      description: Optional recipient email override for cleaning reports. Defaults to the connected Gmail address when null.
+    safetyFilters:
+      $ref: ./cleaning-settings.yaml#/CleaningSafetyFilters
+    nextScheduledRunAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-26T19:00:00Z'
+      description: Computed next run timestamp in UTC, or null when automation is disabled.
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-20T09:15:00Z'
+  required:
+  - settingsId
+  - mailboxId
+  - categories
+  - action
+  - schedule
+  - automationEnabled
+  - sendReportEmail
+  - safetyFilters
+  - updatedAt
+ReplaceCleaningSettingsRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    categories:
+      type: array
+      items:
+        $ref: ./cleaning-settings.yaml#/EmailCategory
+      uniqueItems: true
+      minItems: 1
+    action:
+      $ref: ./cleaning-settings.yaml#/CleaningAction
+    schedule:
+      $ref: ./cleaning-settings.yaml#/CleaningSchedule
+    automationEnabled:
+      type: boolean
+    sendReportEmail:
+      type: boolean
+    reportEmailAddress:
+      type:
+      - string
+      - 'null'
+      format: email
+    safetyFilters:
+      $ref: ./cleaning-settings.yaml#/CleaningSafetyFilters
+  required:
+  - categories
+  - action
+  - schedule
+  - automationEnabled
+  - sendReportEmail
+  - safetyFilters
+PatchCleaningSettingsRequest:
+  type: object
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    categories:
+      type: array
+      items:
+        $ref: ./cleaning-settings.yaml#/EmailCategory
+      uniqueItems: true
+      minItems: 1
+    action:
+      $ref: ./cleaning-settings.yaml#/CleaningAction
+    schedule:
+      $ref: ./cleaning-settings.yaml#/CleaningSchedule
+    automationEnabled:
+      type: boolean
+    sendReportEmail:
+      type: boolean
+    reportEmailAddress:
+      type:
+      - string
+      - 'null'
+      format: email
+    safetyFilters:
+      $ref: ./cleaning-settings.yaml#/CleaningSafetyFilters

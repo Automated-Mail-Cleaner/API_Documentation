@@ -1,0 +1,93 @@
+CleaningRunCancelled:
+  value:
+    runId: run-9012
+    mailboxId: mbx-01
+    triggerType: manual
+    status: cancelled
+    totalScanned: 48
+    totalCleaned: 12
+    totalSkipped: 36
+    storageFreedBytes: 1940200
+    reportEmailStatus: not_requested
+    startedAt: '2026-04-20T10:00:05Z'
+    completedAt: '2026-04-20T10:00:42Z'
+CleaningRunPage:
+  value:
+    items:
+    - runId: run-9011
+      mailboxId: mbx-01
+      triggerType: automatic
+      status: completed
+      totalScanned: 215
+      totalCleaned: 84
+      totalSkipped: 131
+      storageFreedBytes: 14250880
+      reportEmailStatus: sent
+      startedAt: '2026-04-19T19:00:02Z'
+      completedAt: '2026-04-19T19:03:04Z'
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1
+CleaningRunDetail:
+  value:
+    runId: run-9011
+    mailboxId: mbx-01
+    mailboxEmail: khaiser.user@gmail.com
+    triggerType: automatic
+    status: completed
+    totalScanned: 215
+    totalCleaned: 84
+    totalWhitelistedKept: 29
+    totalBlacklistedCleaned: 31
+    totalAiClassifiedCleaned: 53
+    totalFailed: 0
+    storageFreedBytes: 14250880
+    durationMs: 182000
+    categoryBreakdown:
+    - category: promotions
+      count: 46
+      storageFreedBytes: 7920400
+    - category: spam
+      count: 22
+      storageFreedBytes: 3810200
+    - category: newsletters
+      count: 16
+      storageFreedBytes: 2520280
+    reportEmailStatus: sent
+    errorSummary: null
+    startedAt: '2026-04-19T19:00:02Z'
+    completedAt: '2026-04-19T19:03:04Z'
+ProcessedEmailPage:
+  value:
+    items:
+    - itemId: emi-5001
+      gmailMessageId: 18f2a9c40b1d3e77
+      senderEmail: deals@promo.example.com
+      senderDomain: promo.example.com
+      subject: Flash Sale 70% Off Today Only!
+      receivedAt: '2026-03-12T04:20:00Z'
+      category: promotions
+      classificationSource: blacklist_rule
+      confidenceScore: null
+      matchedRuleId: rul-205
+      actionTaken: moved_to_trash
+      sizeBytes: 148200
+    - itemId: emi-5002
+      gmailMessageId: 18f2a9c40b1d3e99
+      senderEmail: digest@weeklynews.io
+      senderDomain: weeklynews.io
+      subject: Weekly Tech Digest #142
+      receivedAt: '2026-03-10T07:00:00Z'
+      category: newsletters
+      classificationSource: ai_model
+      confidenceScore: 0.94
+      matchedRuleId: null
+      actionTaken: moved_to_trash
+      sizeBytes: 92400
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 2
+      totalPages: 1

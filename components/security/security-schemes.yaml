@@ -1,0 +1,10 @@
+Bearer:
+  type: http
+  scheme: bearer
+  bearerFormat: JWT
+  description: User access token issued by Member 1 Authentication service.
+InternalApiKey:
+  type: apiKey
+  in: header
+  name: X-Internal-Api-Key
+  description: Shared internal service key used by the background scheduler/worker to trigger due cleaning jobs.

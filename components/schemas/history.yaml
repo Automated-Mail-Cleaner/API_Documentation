@@ -1,0 +1,281 @@
+CleaningRunStatus:
+  type: string
+  enum:
+  - queued
+  - running
+  - completed
+  - partial_failure
+  - failed
+  - cancelled
+  example: completed
+TriggerType:
+  type: string
+  enum:
+  - automatic
+  - manual
+  example: automatic
+ClassificationSource:
+  type: string
+  enum:
+  - ai_model
+  - blacklist_rule
+  - whitelist_rule
+  - safety_filter
+  example: ai_model
+EmailActionTaken:
+  type: string
+  enum:
+  - moved_to_trash
+  - kept_whitelisted
+  - kept_safety_filter
+  - kept_below_threshold
+  - failed
+  example: moved_to_trash
+CategoryCount:
+  type: object
+  additionalProperties: false
+  properties:
+    category:
+      $ref: ./cleaning-settings.yaml#/EmailCategory
+    count:
+      type: integer
+      minimum: 0
+      example: 38
+    storageFreedBytes:
+      type: integer
+      minimum: 0
+      example: 4820100
+  required:
+  - category
+  - count
+  - storageFreedBytes
+CleaningRunSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    runId:
+      type: string
+      example: run-9011
+    mailboxId:
+      type: string
+      example: mbx-01
+    triggerType:
+      $ref: ./history.yaml#/TriggerType
+    status:
+      $ref: ./history.yaml#/CleaningRunStatus
+    totalScanned:
+      type: integer
+      minimum: 0
+      example: 215
+    totalCleaned:
+      type: integer
+      minimum: 0
+      example: 84
+    totalSkipped:
+      type: integer
+      minimum: 0
+      example: 131
+    storageFreedBytes:
+      type: integer
+      minimum: 0
+      example: 14250880
+    reportEmailStatus:
+      $ref: ./automation.yaml#/ReportEmailDeliveryStatus
+    startedAt:
+      type: string
+      format: date-time
+      example: '2026-04-19T19:00:02Z'
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-19T19:03:04Z'
+  required:
+  - runId
+  - mailboxId
+  - triggerType
+  - status
+  - totalScanned
+  - totalCleaned
+  - totalSkipped
+  - storageFreedBytes
+  - reportEmailStatus
+  - startedAt
+CleaningRunPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./history.yaml#/CleaningRunSummary
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+CleaningRunDetail:
+  type: object
+  additionalProperties: false
+  properties:
+    runId:
+      type: string
+      example: run-9011
+    mailboxId:
+      type: string
+      example: mbx-01
+    mailboxEmail:
+      type: string
+      format: email
+      example: khaiser.user@gmail.com
+    triggerType:
+      $ref: ./history.yaml#/TriggerType
+    status:
+      $ref: ./history.yaml#/CleaningRunStatus
+    totalScanned:
+      type: integer
+      minimum: 0
+      example: 215
+    totalCleaned:
+      type: integer
+      minimum: 0
+      example: 84
+    totalWhitelistedKept:
+      type: integer
+      minimum: 0
+      example: 29
+      description: Emails kept immediately via whitelist rules without invoking AI classification.
+    totalBlacklistedCleaned:
+      type: integer
+      minimum: 0
+      example: 31
+      description: Emails cleaned immediately via blacklist rules without invoking AI classification.
+    totalAiClassifiedCleaned:
+      type: integer
+      minimum: 0
+      example: 53
+      description: Emails cleaned after AI model classification met confidenceThreshold.
+    totalFailed:
+      type: integer
+      minimum: 0
+      example: 0
+    storageFreedBytes:
+      type: integer
+      minimum: 0
+      example: 14250880
+    durationMs:
+      type:
+      - integer
+      - 'null'
+      minimum: 0
+      example: 182000
+    categoryBreakdown:
+      type: array
+      items:
+        $ref: ./history.yaml#/CategoryCount
+    reportEmailStatus:
+      $ref: ./automation.yaml#/ReportEmailDeliveryStatus
+    errorSummary:
+      type:
+      - string
+      - 'null'
+      example: null
+    startedAt:
+      type: string
+      format: date-time
+      example: '2026-04-19T19:00:02Z'
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-19T19:03:04Z'
+  required:
+  - runId
+  - mailboxId
+  - mailboxEmail
+  - triggerType
+  - status
+  - totalScanned
+  - totalCleaned
+  - totalWhitelistedKept
+  - totalBlacklistedCleaned
+  - totalAiClassifiedCleaned
+  - totalFailed
+  - storageFreedBytes
+  - categoryBreakdown
+  - reportEmailStatus
+  - startedAt
+ProcessedEmailItem:
+  type: object
+  additionalProperties: false
+  properties:
+    itemId:
+      type: string
+      example: emi-5001
+    gmailMessageId:
+      type: string
+      example: 18f2a9c40b1d3e77
+    senderEmail:
+      type: string
+      format: email
+      example: deals@promo.example.com
+    senderDomain:
+      type: string
+      example: promo.example.com
+    subject:
+      type: string
+      example: Flash Sale 70% Off Today Only!
+    receivedAt:
+      type: string
+      format: date-time
+      example: '2026-03-12T04:20:00Z'
+    category:
+      oneOf:
+      - $ref: ./cleaning-settings.yaml#/EmailCategory
+      - type: 'null'
+    classificationSource:
+      $ref: ./history.yaml#/ClassificationSource
+    confidenceScore:
+      type:
+      - number
+      - 'null'
+      minimum: 0
+      maximum: 1
+      example: 0.96
+      description: AI confidence score when classificationSource is ai_model; null for rule-based matches.
+    matchedRuleId:
+      type:
+      - string
+      - 'null'
+      example: null
+    actionTaken:
+      $ref: ./history.yaml#/EmailActionTaken
+    sizeBytes:
+      type: integer
+      minimum: 0
+      example: 148200
+  required:
+  - itemId
+  - gmailMessageId
+  - senderEmail
+  - senderDomain
+  - subject
+  - receivedAt
+  - classificationSource
+  - actionTaken
+  - sizeBytes
+ProcessedEmailPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./history.yaml#/ProcessedEmailItem
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination

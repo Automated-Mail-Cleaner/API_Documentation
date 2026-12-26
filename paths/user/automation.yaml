@@ -1,0 +1,224 @@
+automation_status:
+  get:
+    tags:
+    - Automation & Reporting
+    operationId: getAutomationStatus
+    summary: Read automation status
+    description: Returns the current automatic cleaning state, connected Gmail readiness, human-readable
+      schedule summary, next scheduled run time, active run ID (if running), and latest completed run summary.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/automation.yaml#/AutomationStatus
+            examples:
+              sample:
+                $ref: ../../components/examples/automation.yaml#/AutomationStatus
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+automation_state:
+  put:
+    tags:
+    - Automation & Reporting
+    operationId: setAutomationState
+    summary: Enable or disable automatic cleaning
+    description: Quick toggle to enable or disable scheduled automatic cleaning without submitting full
+      settings. Returns 422 if enabling while no connected Gmail mailbox is active.
+    parameters:
+    - $ref: ../../components/parameters/filtering.yaml#/mailboxId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/automation.yaml#/AutomationStateRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/automation.yaml#/AutomationStateRequest
+    responses:
+      '200':
+        description: Automation state updated.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/automation.yaml#/AutomationStatus
+            examples:
+              sample:
+                $ref: ../../components/examples/automation.yaml#/AutomationStatus
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+automation_runs:
+  post:
+    tags:
+    - Automation & Reporting
+    operationId: triggerCleaningRun
+    summary: Trigger an asynchronous cleaning run
+    description: Queues an immediate cleaning execution using the saved cleaning settings and
+      whitelist/blacklist rules. Requires Idempotency-Key. Returns 409 if another run is already
+      queued or running for the same mailbox, and 422 if Gmail OAuth token is disconnected or expired.
+    parameters:
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/automation.yaml#/TriggerCleaningRunRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/automation.yaml#/TriggerCleaningRunRequest
+    responses:
+      '202':
+        description: Cleaning run accepted and queued.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/automation.yaml#/TriggerCleaningRunResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/automation.yaml#/TriggerCleaningRunResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
+automation_runs_runId_cancel:
+  post:
+    tags:
+    - Automation & Reporting
+    operationId: cancelCleaningRun
+    summary: Cancel a queued or running cleaning job
+    description: Requests cancellation of an in-progress or queued cleaning run owned by the user.
+      Emails already moved to Trash remain logged in history. Returns 409 if the run has already reached
+      a terminal state.
+    parameters:
+    - in: path
+      name: runId
+      required: true
+      schema:
+        type: string
+        example: run-9012
+    responses:
+      '200':
+        description: Run cancelled or cancellation acknowledged.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/history.yaml#/CleaningRunSummary
+            examples:
+              sample:
+                $ref: ../../components/examples/history.yaml#/CleaningRunCancelled
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+cleaning_history_runId_report_email:
+  get:
+    tags:
+    - Automation & Reporting
+    operationId: getCleaningReportEmailStatus
+    summary: Read email report delivery status for a run
+    description: Returns the latest delivery status and attempt history of cleaning summary report emails
+      sent for the specified run.
+    parameters:
+    - in: path
+      name: runId
+      required: true
+      schema:
+        type: string
+        example: run-9011
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/automation.yaml#/ReportEmailStatusResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/automation.yaml#/ReportEmailStatusResponse
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+  post:
+    tags:
+    - Automation & Reporting
+    operationId: sendCleaningReportEmail
+    summary: Send or resend cleaning report email
+    description: Queues delivery of a summary email report for a completed or partially failed cleaning
+      run. Requires Idempotency-Key. Returns 409 if the run has not finished yet.
+    parameters:
+    - in: path
+      name: runId
+      required: true
+      schema:
+        type: string
+        example: run-9011
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/automation.yaml#/SendReportEmailRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/automation.yaml#/SendReportEmailRequest
+    responses:
+      '202':
+        description: Report email queued for delivery.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/automation.yaml#/ReportEmailDelivery
+            examples:
+              sample:
+                $ref: ../../components/examples/automation.yaml#/ReportEmailDelivery
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503

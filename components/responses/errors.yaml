@@ -1,0 +1,69 @@
+E400:
+  description: Malformed request or invalid query.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_400
+        message: Malformed request or invalid query.
+        fieldErrors:
+        - field: size
+          message: Must be between 1 and 100.
+E401:
+  description: Authentication or API key verification failed.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_401
+        message: Authentication or API key verification failed.
+E403:
+  description: Authenticated principal is not permitted to perform this action.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_403
+        message: Authenticated principal is not permitted to perform this action.
+E404:
+  description: Resource is missing or outside the authorized scope.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_404
+        message: Resource is missing or outside the authorized scope.
+E409:
+  description: Resource state, duplicate rule, or idempotency conflict.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_409
+        message: Resource state, duplicate rule, or idempotency conflict.
+E422:
+  description: Business validation failed.
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_422
+        message: Business validation failed.
+        fieldErrors:
+        - field: schedule.dayOfWeek
+          message: dayOfWeek is required when frequency is weekly.
+E503:
+  description: Dependency temporarily unavailable (e.g. Gmail API or Mail Processing service).
+  content:
+    application/json:
+      schema:
+        $ref: ../schemas/common.yaml#/Error
+      example:
+        code: error_503
+        message: Dependency temporarily unavailable.

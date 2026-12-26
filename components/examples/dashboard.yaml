@@ -1,0 +1,90 @@
+DashboardOverview:
+  value:
+    mailboxId: mbx-01
+    mailboxEmail: khaiser.user@gmail.com
+    automationStatus:
+      mailboxId: mbx-01
+      mailboxEmail: khaiser.user@gmail.com
+      mailboxConnectionState: connected
+      automationEnabled: true
+      sendReportEmail: true
+      scheduleSummary: Weekly on Sunday at 02:00 (Asia/Ho_Chi_Minh)
+      nextRunAt: '2026-04-26T19:00:00Z'
+      activeRunId: null
+      lastRun:
+        runId: run-9011
+        mailboxId: mbx-01
+        triggerType: automatic
+        status: completed
+        totalScanned: 215
+        totalCleaned: 84
+        totalSkipped: 131
+        storageFreedBytes: 14250880
+        reportEmailStatus: sent
+        startedAt: '2026-04-19T19:00:02Z'
+        completedAt: '2026-04-19T19:03:04Z'
+    totals:
+      totalRuns: 18
+      successfulRuns: 17
+      failedRuns: 1
+      totalEmailsCleaned: 1420
+      totalStorageFreedBytes: 245890120
+      aiCallsSavedByRules: 512
+      activeWhitelistRules: 12
+      activeBlacklistRules: 24
+    recentRuns:
+    - runId: run-9011
+      mailboxId: mbx-01
+      triggerType: automatic
+      status: completed
+      totalScanned: 215
+      totalCleaned: 84
+      totalSkipped: 131
+      storageFreedBytes: 14250880
+      reportEmailStatus: sent
+      startedAt: '2026-04-19T19:00:02Z'
+      completedAt: '2026-04-19T19:03:04Z'
+CleaningStatistics:
+  value:
+    mailboxId: mbx-01
+    from: '2026-04-01T00:00:00Z'
+    to: '2026-04-30T23:59:59Z'
+    granularity: week
+    totalEmailsCleaned: 320
+    totalStorageFreedBytes: 54210000
+    classificationBreakdown:
+      aiModelCleaned: 198
+      blacklistCleaned: 122
+      whitelistKept: 86
+    categoryBreakdown:
+    - category: promotions
+      count: 180
+      storageFreedBytes: 31020000
+    - category: spam
+      count: 85
+      storageFreedBytes: 14190000
+    - category: newsletters
+      count: 55
+      storageFreedBytes: 9000000
+    timeSeries:
+    - periodStart: '2026-04-06T00:00:00Z'
+      periodEnd: '2026-04-13T00:00:00Z'
+      runsCount: 1
+      emailsScanned: 210
+      emailsCleaned: 76
+      storageFreedBytes: 12900000
+    - periodStart: '2026-04-13T00:00:00Z'
+      periodEnd: '2026-04-20T00:00:00Z'
+      runsCount: 1
+      emailsScanned: 215
+      emailsCleaned: 84
+      storageFreedBytes: 14250880
+    topCleanedSenders:
+    - senderOrDomain: promo.example.com
+      emailsCleaned: 94
+      storageFreedBytes: 16204000
+      isBlacklisted: true
+    - senderOrDomain: weeklynews.io
+      emailsCleaned: 32
+      storageFreedBytes: 4820000
+      isBlacklisted: false

@@ -1,0 +1,73 @@
+AutomationStatus:
+  value:
+    mailboxId: mbx-01
+    mailboxEmail: khaiser.user@gmail.com
+    mailboxConnectionState: connected
+    automationEnabled: true
+    sendReportEmail: true
+    scheduleSummary: Weekly on Sunday at 02:00 (Asia/Ho_Chi_Minh)
+    nextRunAt: '2026-04-26T19:00:00Z'
+    activeRunId: null
+    lastRun:
+      runId: run-9011
+      mailboxId: mbx-01
+      triggerType: automatic
+      status: completed
+      totalScanned: 215
+      totalCleaned: 84
+      totalSkipped: 131
+      storageFreedBytes: 14250880
+      reportEmailStatus: sent
+      startedAt: '2026-04-19T19:00:02Z'
+      completedAt: '2026-04-19T19:03:04Z'
+AutomationStateRequest:
+  value:
+    enabled: true
+TriggerCleaningRunRequest:
+  value:
+    mailboxId: mbx-01
+    sendReportEmail: true
+TriggerCleaningRunResponse:
+  value:
+    runId: run-9012
+    mailboxId: mbx-01
+    status: queued
+    triggerType: manual
+    queuedAt: '2026-04-20T10:00:00Z'
+SendReportEmailRequest:
+  value:
+    recipientEmail: khaiser.user@gmail.com
+ReportEmailDelivery:
+  value:
+    deliveryId: rpt-4402
+    runId: run-9011
+    recipientEmail: khaiser.user@gmail.com
+    status: pending
+    providerMessageId: null
+    failureReason: null
+    sentAt: null
+    createdAt: '2026-04-20T10:05:00Z'
+ReportEmailStatusResponse:
+  value:
+    runId: run-9011
+    latestStatus: sent
+    deliveries:
+    - deliveryId: rpt-4401
+      runId: run-9011
+      recipientEmail: khaiser.user@gmail.com
+      status: sent
+      providerMessageId: msg-smtp-77881
+      failureReason: null
+      sentAt: '2026-04-19T19:03:12Z'
+      createdAt: '2026-04-19T19:03:05Z'
+InternalDispatchRequest:
+  value:
+    scheduledAt: '2026-04-26T19:00:00Z'
+    maxUsers: 200
+InternalDispatchResponse:
+  value:
+    dispatchedCount: 2
+    skippedCount: 1
+    runIds:
+    - run-9015
+    - run-9016
