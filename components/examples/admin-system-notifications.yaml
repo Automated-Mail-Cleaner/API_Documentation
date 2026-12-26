@@ -1,0 +1,53 @@
+SendSystemNotificationRequest:
+  value:
+    type: maintenance
+    targetAudience: all_active_users
+    subject: '[MailCleaner] Scheduled Maintenance on April 27, 02:00 UTC'
+    body: Automated cleaning jobs will be paused for 60 minutes during our scheduled maintenance window.
+SystemNotificationSummary:
+  value:
+    notificationId: snt-302
+    type: maintenance
+    targetAudience: all_active_users
+    subject: '[MailCleaner] Scheduled Maintenance on April 27, 02:00 UTC'
+    status: queued
+    totalRecipients: 385
+    sentCount: 0
+    failedCount: 0
+    createdByAdminId: adm-01
+    createdAt: '2026-04-20T09:45:00Z'
+    completedAt: null
+SystemNotificationPage:
+  value:
+    items:
+    - notificationId: snt-301
+      type: maintenance
+      targetAudience: all_active_users
+      subject: '[MailCleaner] Scheduled Maintenance on April 27, 02:00 UTC'
+      status: partial_failure
+      totalRecipients: 320
+      sentCount: 318
+      failedCount: 2
+      createdByAdminId: adm-01
+      createdAt: '2026-04-20T08:00:00Z'
+      completedAt: '2026-04-20T08:01:45Z'
+    pagination:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1
+SystemNotificationDetail:
+  value:
+    notificationId: snt-301
+    type: maintenance
+    targetAudience: all_active_users
+    subject: '[MailCleaner] Scheduled Maintenance on April 27, 02:00 UTC'
+    body: Automated cleaning jobs will be paused for 60 minutes during our scheduled maintenance window.
+    status: partial_failure
+    totalRecipients: 320
+    sentCount: 318
+    failedCount: 2
+    failureSummary: 2 recipient addresses bounced permanently.
+    createdByAdminId: adm-01
+    createdAt: '2026-04-20T08:00:00Z'
+    completedAt: '2026-04-20T08:01:45Z'

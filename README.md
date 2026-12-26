@@ -1,6 +1,6 @@
 # MailCleaner API documentation (Member 2)
 
-Start with the [Member 2 API inventory](docs/member-2-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The 23 draft operations cover Member 2's **Configuration & Automation** scope: Cleaning Settings, Whitelist/Blacklist Sender Rules, Automatic Cleaning & Email Reporting, Cleaning History & Details, and Dashboard & Statistics.
+Start with the [Member 2 API inventory](docs/member-2-api-list.md). This design-first project uses OpenAPI 3.1, modular YAML and the open-source Swagger UI. The 40 draft operations cover Member 2's **User Configuration & Automation** (22 User + 1 Internal) and **Admin System Administration, Job Management & Monitoring** (17 Admin) scopes.
 
 ## Review locally
 
@@ -8,7 +8,7 @@ Open this directory in VS Code and choose **Open with Live Server** on `index.ht
 
 ## Layout and collaboration
 
-- `openapi.yaml` indexes role-specific Path Items under `paths/` (`paths/user/` for authenticated user endpoints and `paths/internal/` for background scheduler endpoints).
+- `openapi.yaml` indexes role-specific Path Items under `paths/` (`paths/user/` for authenticated user endpoints `/api/v1/user/...`, `paths/admin/` for admin endpoints `/api/v1/admin/...`, and `paths/internal/` for background scheduler endpoints `/api/v1/internal/...`).
 - `components/` contains domain schemas, examples, security schemes, error responses, query parameters and request headers.
 - `docs/` contains the Member 2 API inventory, API guidelines, Member 1 <-> Member 2 integration contracts, outbound email/scheduler interfaces, and asynchronous job update conventions.
 

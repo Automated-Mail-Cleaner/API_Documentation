@@ -78,3 +78,59 @@ granularity:
   schema:
     $ref: ../schemas/dashboard.yaml#/TimeGranularity
   description: Time bucket granularity for statistics series (day, week, or month).
+userId:
+  name: userId
+  in: query
+  schema:
+    type: string
+    example: usr-1042
+  description: Filter records by owning user ID (Admin only).
+adminJobStatus:
+  name: status
+  in: query
+  schema:
+    $ref: ../schemas/admin-jobs.yaml#/AdminJobStatus
+  description: Filter cleaning jobs by lifecycle status (scheduled, queued, running, completed, partial_failure, failed, cancelled).
+apiProvider:
+  name: provider
+  in: query
+  schema:
+    $ref: ../schemas/admin-api-usage.yaml#/ApiProviderFilter
+  description: Filter API usage trends by provider (gmail, gemini, or all).
+usageGranularity:
+  name: granularity
+  in: query
+  schema:
+    $ref: ../schemas/admin-api-usage.yaml#/UsageGranularity
+  description: Time bucket granularity for API usage trends (hour, day, or week).
+notificationType:
+  name: type
+  in: query
+  schema:
+    $ref: ../schemas/admin-system-notifications.yaml#/SystemNotificationType
+  description: Filter system email notifications by type (maintenance, incident, announcement).
+notificationStatus:
+  name: status
+  in: query
+  schema:
+    $ref: ../schemas/admin-system-notifications.yaml#/SystemNotificationStatus
+  description: Filter system email notifications by delivery status.
+logLevel:
+  name: level
+  in: query
+  schema:
+    $ref: ../schemas/admin-system-logs.yaml#/LogLevel
+  description: Filter system logs by severity level (info, warn, error).
+logService:
+  name: service
+  in: query
+  schema:
+    $ref: ../schemas/admin-system-logs.yaml#/LogService
+  description: Filter system logs by originating backend service or worker.
+correlationId:
+  name: correlationId
+  in: query
+  schema:
+    type: string
+    example: corr-7f9a2b10
+  description: Filter system logs by distributed trace or job correlation ID.

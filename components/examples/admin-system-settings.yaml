@@ -1,0 +1,53 @@
+SystemSettings:
+  value:
+    defaults:
+      defaultCategories:
+      - spam
+      - promotions
+      defaultMinAgeDays: 30
+      defaultExcludeStarred: true
+      defaultExcludeUnread: false
+      defaultConfidenceThreshold: 0.85
+      defaultMaxEmailsPerRun: 500
+    limits:
+      maxEmailsPerRunCap: 5000
+      maxSenderRulesPerMailbox: 1000
+      maxConcurrentJobsGlobal: 50
+      maxAutoRetryAttempts: 3
+      jobTimeoutSeconds: 600
+      dailyGeminiRequestLimit: 50000
+      dailyGmailRequestLimit: 250000
+    maintenanceMode:
+      enabled: false
+      message: null
+      scheduledStartAt: null
+      estimatedEndAt: null
+      pauseScheduler: true
+    updatedByAdminId: adm-01
+    updatedAt: '2026-04-20T09:00:00Z'
+ReplaceSystemSettingsRequest:
+  value:
+    defaults:
+      defaultCategories:
+      - spam
+      - promotions
+      - newsletters
+      defaultMinAgeDays: 30
+      defaultExcludeStarred: true
+      defaultExcludeUnread: true
+      defaultConfidenceThreshold: 0.85
+      defaultMaxEmailsPerRun: 500
+    limits:
+      maxEmailsPerRunCap: 3000
+      maxSenderRulesPerMailbox: 1000
+      maxConcurrentJobsGlobal: 40
+      maxAutoRetryAttempts: 3
+      jobTimeoutSeconds: 600
+      dailyGeminiRequestLimit: 50000
+      dailyGmailRequestLimit: 250000
+UpdateMaintenanceModeRequest:
+  value:
+    enabled: true
+    message: Planned maintenance window from 02:00 to 03:00 UTC.
+    estimatedEndAt: '2026-04-27T03:00:00Z'
+    pauseScheduler: true

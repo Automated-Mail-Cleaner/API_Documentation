@@ -1,0 +1,182 @@
+MaintenanceMode:
+  type: object
+  additionalProperties: false
+  properties:
+    enabled:
+      type: boolean
+      example: false
+      description: When true, user-facing write/cleaning APIs return 503 and scheduled automation pauses if pauseScheduler is true.
+    message:
+      type:
+      - string
+      - 'null'
+      maxLength: 500
+      example: Scheduled database upgrade in progress. Service will resume shortly.
+    scheduledStartAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: null
+    estimatedEndAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: null
+    pauseScheduler:
+      type: boolean
+      default: true
+      example: true
+      description: Whether background automatic cleaning dispatch is paused during maintenance.
+  required:
+  - enabled
+  - pauseScheduler
+DefaultCleaningPolicy:
+  type: object
+  additionalProperties: false
+  properties:
+    defaultCategories:
+      type: array
+      items:
+        $ref: ./cleaning-settings.yaml#/EmailCategory
+      uniqueItems: true
+      minItems: 1
+      example:
+      - spam
+      - promotions
+    defaultMinAgeDays:
+      type: integer
+      minimum: 0
+      maximum: 3650
+      example: 30
+    defaultExcludeStarred:
+      type: boolean
+      example: true
+    defaultExcludeUnread:
+      type: boolean
+      example: false
+    defaultConfidenceThreshold:
+      type: number
+      minimum: 0.5
+      maximum: 1.0
+      example: 0.85
+    defaultMaxEmailsPerRun:
+      type: integer
+      minimum: 1
+      maximum: 5000
+      example: 500
+  required:
+  - defaultCategories
+  - defaultMinAgeDays
+  - defaultExcludeStarred
+  - defaultExcludeUnread
+  - defaultConfidenceThreshold
+  - defaultMaxEmailsPerRun
+SystemLimits:
+  type: object
+  additionalProperties: false
+  properties:
+    maxEmailsPerRunCap:
+      type: integer
+      minimum: 1
+      maximum: 10000
+      example: 5000
+      description: Hard upper limit any user can configure for maxEmailsPerRun.
+    maxSenderRulesPerMailbox:
+      type: integer
+      minimum: 10
+      maximum: 10000
+      example: 1000
+      description: Maximum combined whitelist and blacklist rules allowed per mailbox.
+    maxConcurrentJobsGlobal:
+      type: integer
+      minimum: 1
+      maximum: 500
+      example: 50
+      description: Maximum cleaning jobs allowed to execute simultaneously across all users.
+    maxAutoRetryAttempts:
+      type: integer
+      minimum: 0
+      maximum: 10
+      example: 3
+    jobTimeoutSeconds:
+      type: integer
+      minimum: 30
+      maximum: 3600
+      example: 600
+    dailyGeminiRequestLimit:
+      type: integer
+      minimum: 100
+      example: 50000
+    dailyGmailRequestLimit:
+      type: integer
+      minimum: 100
+      example: 250000
+  required:
+  - maxEmailsPerRunCap
+  - maxSenderRulesPerMailbox
+  - maxConcurrentJobsGlobal
+  - maxAutoRetryAttempts
+  - jobTimeoutSeconds
+  - dailyGeminiRequestLimit
+  - dailyGmailRequestLimit
+SystemSettings:
+  type: object
+  additionalProperties: false
+  properties:
+    defaults:
+      $ref: ./admin-system-settings.yaml#/DefaultCleaningPolicy
+    limits:
+      $ref: ./admin-system-settings.yaml#/SystemLimits
+    maintenanceMode:
+      $ref: ./admin-system-settings.yaml#/MaintenanceMode
+    updatedByAdminId:
+      type: string
+      example: adm-01
+    updatedAt:
+      type: string
+      format: date-time
+      example: '2026-04-20T09:00:00Z'
+  required:
+  - defaults
+  - limits
+  - maintenanceMode
+  - updatedByAdminId
+  - updatedAt
+ReplaceSystemSettingsRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    defaults:
+      $ref: ./admin-system-settings.yaml#/DefaultCleaningPolicy
+    limits:
+      $ref: ./admin-system-settings.yaml#/SystemLimits
+  required:
+  - defaults
+  - limits
+UpdateMaintenanceModeRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    enabled:
+      type: boolean
+      example: true
+    message:
+      type:
+      - string
+      - 'null'
+      maxLength: 500
+      example: Planned maintenance window from 02:00 to 03:00 UTC.
+    estimatedEndAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-27T03:00:00Z'
+    pauseScheduler:
+      type: boolean
+      default: true
+      example: true
+  required:
+  - enabled

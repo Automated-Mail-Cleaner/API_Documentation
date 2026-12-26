@@ -24,3 +24,10 @@ To minimize AI model calls and guarantee user control, Member 2 evaluates scanne
 | `MailboxDisconnected` / `MailboxSwitched` | Member 1 -> Member 2 | `eventId`, `occurredAt`, `userId`, `mailboxId`, `reason` — Member 2 pauses active automation or updates `mailboxConnectionState`. |
 | `CleaningRunCompleted` | Member 2 worker -> Member 2 Reporting | `eventId`, `occurredAt`, `runId`, `userId`, `mailboxId`, `status`, `totalCleaned`, `storageFreedBytes` — Triggers post-cleaning email report if `sendReportEmail` is enabled. |
 | `ManualCleaningCompleted` | Member 1 -> Member 2 (if Member 1 owns Manual Cleaning) | `eventId`, `occurredAt`, `userId`, `mailboxId`, `processedEmails[]` — Allows Member 2's Cleaning History and Dashboard Statistics to reflect manual runs alongside automatic runs. |
+| `UserAccountLocked` | Member 1 -> Member 2 | `eventId`, `occurredAt`, `userId`, `lockedByAdminId` — Member 2 automatically pauses scheduled automation for the locked user. |
+| `AdminActionExecuted` | Member 2 Admin -> Member 1 Audit Logs | `eventId`, `occurredAt`, `adminId`, `action` (`UPDATE_SYSTEM_SETTINGS`, `TOGGLE_MAINTENANCE_MODE`, `RETRY_FAILED_JOB`, `SEND_SYSTEM_NOTIFICATION`), `targetId`, `summary` — Recorded by Member 1's View Audit Logs module. |
+| `ExternalApiCallRecorded` | Member 1 (Gmail / Gemini clients) -> Member 2 API Usage | `provider` (`gmail` / `gemini`), `httpStatus`, `latencyMs`, `inputTokens`, `outputTokens`, `occurredAt` — Aggregated by Member 2's Monitor API Usage and Admin Dashboard. |
+
+## Privacy boundary for Admin Monitoring
+
+Member 2's Admin endpoints (`GET /api/v1/admin/jobs/{jobId}`, `GET /api/v1/admin/system-logs/{logId}`) expose only aggregate counts, execution timestamps, error codes, and sanitized technical metadata. Personal email subjects, senders, bodies, and OAuth tokens are never exposed to Admin roles.

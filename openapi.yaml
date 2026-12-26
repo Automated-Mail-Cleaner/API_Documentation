@@ -2,11 +2,14 @@ openapi: 3.1.0
 
 info:
   title: MailCleaner | Member 2 API contracts
-  version: 0.1.0
+  version: 0.2.0
   description: >
-    Design-first OpenAPI 3.1 contracts for Member 2 (Configuration & Automation):
-    Cleaning Settings, Whitelist/Blacklist Sender Rules, Automatic Cleaning & Email Reporting,
-    Cleaning History & Details, and Dashboard & Statistics.
+    Design-first OpenAPI 3.1 contracts for Member 2 covering:
+    (1) User Configuration & Automation (Cleaning Settings, Whitelist/Blacklist Sender Rules,
+    Automatic Cleaning & Email Reporting, Cleaning History & Details, Dashboard & Statistics);
+    (2) Admin System Administration, Job Management & Monitoring (System Settings & Maintenance Mode,
+    Manage Jobs & Retry Failed Jobs, Monitor Gmail/Gemini API Usage, System Email Notifications,
+    System Logs, and Admin Dashboard & Statistics).
     Examples use synthetic identifiers.
   contact:
     name: MailCleaner Development Team (Member 2)
@@ -17,54 +20,96 @@ servers:
 
 tags:
   - name: Cleaning Settings
-    description: Manage email categories, cleaning schedules, automation toggle, report email toggle, and safety filters.
+    description: User — Manage email categories, cleaning schedules, automation toggle, report email toggle, and safety filters.
   - name: Sender Rules
-    description: Manage sender/domain whitelist (always keep) and blacklist (prioritize clean) rules to reduce AI classification overhead.
+    description: User — Manage sender/domain whitelist (always keep) and blacklist (prioritize clean) rules to reduce AI classification overhead.
   - name: Automation & Reporting
-    description: Monitor automation status, toggle or trigger automatic cleaning runs, and manage post-cleaning email reports.
+    description: User & Internal — Monitor automation status, toggle or trigger automatic cleaning runs, and manage post-cleaning email reports.
   - name: Cleaning History
-    description: Inspect past cleaning runs, run summaries, and per-email classification and action logs.
+    description: User — Inspect past cleaning runs, run summaries, and per-email classification and action logs.
   - name: Dashboard & Statistics
-    description: Aggregated cleaning KPIs, automation readiness, time-series trends, and top cleaned senders.
+    description: User — Aggregated cleaning KPIs, automation readiness, time-series trends, and top cleaned senders.
+  - name: Admin System Settings
+    description: Admin — Manage global default cleaning policies, system limits, and Maintenance Mode.
+  - name: Admin Job Management
+    description: Admin — Monitor scheduled/running/completed/failed cleaning jobs and safely retry failed jobs.
+  - name: Admin API Usage
+    description: Admin — Monitor Gmail API and Gemini API request volume, quota consumption, tokens, and errors.
+  - name: Admin System Notifications
+    description: Admin — Send and track maintenance and incident email broadcasts to users.
+  - name: Admin System Logs
+    description: Admin — Inspect operational activity and error logs across backend services and workers.
+  - name: Admin Dashboard & Statistics
+    description: Admin — System-wide user cleaning statistics, job status breakdown, automation health, and API usage overview.
 
 security:
   - Bearer: []
 
 paths:
-  /api/v1/cleaning-settings:
+  /api/v1/user/cleaning-settings:
     $ref: ./paths/user/cleaning-settings.yaml#/cleaning_settings
-  /api/v1/cleaning-settings/reset:
+  /api/v1/user/cleaning-settings/reset:
     $ref: ./paths/user/cleaning-settings.yaml#/cleaning_settings_reset
-  /api/v1/sender-rules:
+  /api/v1/user/sender-rules:
     $ref: ./paths/user/sender-rules.yaml#/sender_rules
-  /api/v1/sender-rules/{ruleId}:
+  /api/v1/user/sender-rules/{ruleId}:
     $ref: ./paths/user/sender-rules.yaml#/sender_rules_ruleId
-  /api/v1/sender-rules/batch:
+  /api/v1/user/sender-rules/batch:
     $ref: ./paths/user/sender-rules.yaml#/sender_rules_batch
-  /api/v1/sender-rules/batch-delete:
+  /api/v1/user/sender-rules/batch-delete:
     $ref: ./paths/user/sender-rules.yaml#/sender_rules_batch_delete
-  /api/v1/automation/status:
+  /api/v1/user/automation/status:
     $ref: ./paths/user/automation.yaml#/automation_status
-  /api/v1/automation/state:
+  /api/v1/user/automation/state:
     $ref: ./paths/user/automation.yaml#/automation_state
-  /api/v1/automation/runs:
+  /api/v1/user/automation/runs:
     $ref: ./paths/user/automation.yaml#/automation_runs
-  /api/v1/automation/runs/{runId}/cancel:
+  /api/v1/user/automation/runs/{runId}/cancel:
     $ref: ./paths/user/automation.yaml#/automation_runs_runId_cancel
-  /api/v1/cleaning-history:
+  /api/v1/user/cleaning-history:
     $ref: ./paths/user/history.yaml#/cleaning_history
-  /api/v1/cleaning-history/{runId}:
+  /api/v1/user/cleaning-history/{runId}:
     $ref: ./paths/user/history.yaml#/cleaning_history_runId
-  /api/v1/cleaning-history/{runId}/emails:
+  /api/v1/user/cleaning-history/{runId}/emails:
     $ref: ./paths/user/history.yaml#/cleaning_history_runId_emails
-  /api/v1/cleaning-history/{runId}/report-email:
+  /api/v1/user/cleaning-history/{runId}/report-email:
     $ref: ./paths/user/automation.yaml#/cleaning_history_runId_report_email
-  /api/v1/dashboard/overview:
+  /api/v1/user/dashboard/overview:
     $ref: ./paths/user/dashboard.yaml#/dashboard_overview
-  /api/v1/dashboard/statistics:
+  /api/v1/user/dashboard/statistics:
     $ref: ./paths/user/dashboard.yaml#/dashboard_statistics
   /api/v1/internal/automation/dispatch:
     $ref: ./paths/internal/automation.yaml#/dispatch
+  /api/v1/admin/system-settings:
+    $ref: ./paths/admin/system-settings.yaml#/system_settings
+  /api/v1/admin/system-settings/maintenance-mode:
+    $ref: ./paths/admin/system-settings.yaml#/maintenance_mode
+  /api/v1/admin/jobs:
+    $ref: ./paths/admin/jobs.yaml#/jobs
+  /api/v1/admin/jobs/summary:
+    $ref: ./paths/admin/jobs.yaml#/jobs_summary
+  /api/v1/admin/jobs/{jobId}:
+    $ref: ./paths/admin/jobs.yaml#/jobs_jobId
+  /api/v1/admin/jobs/{jobId}/retry:
+    $ref: ./paths/admin/jobs.yaml#/jobs_jobId_retry
+  /api/v1/admin/jobs/batch-retry:
+    $ref: ./paths/admin/jobs.yaml#/jobs_batch_retry
+  /api/v1/admin/api-usage/summary:
+    $ref: ./paths/admin/api-usage.yaml#/api_usage_summary
+  /api/v1/admin/api-usage/trends:
+    $ref: ./paths/admin/api-usage.yaml#/api_usage_trends
+  /api/v1/admin/system-notifications:
+    $ref: ./paths/admin/system-notifications.yaml#/system_notifications
+  /api/v1/admin/system-notifications/{notificationId}:
+    $ref: ./paths/admin/system-notifications.yaml#/system_notifications_notificationId
+  /api/v1/admin/system-logs:
+    $ref: ./paths/admin/system-logs.yaml#/system_logs
+  /api/v1/admin/system-logs/{logId}:
+    $ref: ./paths/admin/system-logs.yaml#/system_logs_logId
+  /api/v1/admin/dashboard/overview:
+    $ref: ./paths/admin/dashboard.yaml#/dashboard_overview
+  /api/v1/admin/dashboard/statistics:
+    $ref: ./paths/admin/dashboard.yaml#/dashboard_statistics
 
 components:
   securitySchemes:

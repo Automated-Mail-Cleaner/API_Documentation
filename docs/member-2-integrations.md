@@ -12,7 +12,7 @@ A background cron scheduler (or cloud scheduler) invokes `POST /api/v1/internal/
 
 ## Post-cleaning email report adapter
 
-When a cleaning run finishes (`completed` or `partial_failure`) and `sendReportEmail` is `true` (or when a user calls `POST /api/v1/cleaning-history/{runId}/report-email`), Member 2 submits a delivery job to a private mail adapter.
+When a cleaning run finishes (`completed` or `partial_failure`) and `sendReportEmail` is `true` (or when a user calls `POST /api/v1/user/cleaning-history/{runId}/report-email`), Member 2 submits a delivery job to a private mail adapter.
 
 | Trigger | Template | Recipient and trusted data |
 |---|---|---|

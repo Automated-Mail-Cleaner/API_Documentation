@@ -1,0 +1,197 @@
+ApiProviderFilter:
+  type: string
+  enum:
+  - gmail
+  - gemini
+  - all
+  default: all
+  example: all
+UsageGranularity:
+  type: string
+  enum:
+  - hour
+  - day
+  - week
+  default: day
+  example: day
+GmailApiUsageMetrics:
+  type: object
+  additionalProperties: false
+  properties:
+    totalRequests:
+      type: integer
+      minimum: 0
+      example: 48210
+    successfulRequests:
+      type: integer
+      minimum: 0
+      example: 47980
+    rateLimitedRequests:
+      type: integer
+      minimum: 0
+      example: 140
+      description: Count of HTTP 429 quota/rate-limit responses from Gmail API.
+    errorRequests:
+      type: integer
+      minimum: 0
+      example: 90
+    quotaUsedPercent:
+      type: number
+      minimum: 0
+      maximum: 100
+      example: 19.28
+    avgLatencyMs:
+      type: integer
+      minimum: 0
+      example: 245
+  required:
+  - totalRequests
+  - successfulRequests
+  - rateLimitedRequests
+  - errorRequests
+  - quotaUsedPercent
+  - avgLatencyMs
+GeminiApiUsageMetrics:
+  type: object
+  additionalProperties: false
+  properties:
+    totalRequests:
+      type: integer
+      minimum: 0
+      example: 12450
+    successfulRequests:
+      type: integer
+      minimum: 0
+      example: 12390
+    rateLimitedRequests:
+      type: integer
+      minimum: 0
+      example: 42
+    errorRequests:
+      type: integer
+      minimum: 0
+      example: 18
+    inputTokens:
+      type: integer
+      minimum: 0
+      example: 4250000
+    outputTokens:
+      type: integer
+      minimum: 0
+      example: 610000
+    estimatedCostUsd:
+      type: number
+      minimum: 0
+      example: 1.84
+    quotaUsedPercent:
+      type: number
+      minimum: 0
+      maximum: 100
+      example: 24.9
+    avgLatencyMs:
+      type: integer
+      minimum: 0
+      example: 680
+    aiCallsSavedByRules:
+      type: integer
+      minimum: 0
+      example: 8920
+      description: Emails handled by whitelist/blacklist rules without calling Gemini API.
+  required:
+  - totalRequests
+  - successfulRequests
+  - rateLimitedRequests
+  - errorRequests
+  - inputTokens
+  - outputTokens
+  - estimatedCostUsd
+  - quotaUsedPercent
+  - avgLatencyMs
+  - aiCallsSavedByRules
+ApiUsageSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    from:
+      type: string
+      format: date-time
+      example: '2026-04-01T00:00:00Z'
+    to:
+      type: string
+      format: date-time
+      example: '2026-04-30T23:59:59Z'
+    gmail:
+      $ref: ./admin-api-usage.yaml#/GmailApiUsageMetrics
+    gemini:
+      $ref: ./admin-api-usage.yaml#/GeminiApiUsageMetrics
+  required:
+  - from
+  - to
+  - gmail
+  - gemini
+ApiUsageTrendBucket:
+  type: object
+  additionalProperties: false
+  properties:
+    periodStart:
+      type: string
+      format: date-time
+      example: '2026-04-19T00:00:00Z'
+    periodEnd:
+      type: string
+      format: date-time
+      example: '2026-04-20T00:00:00Z'
+    gmailRequests:
+      type: integer
+      minimum: 0
+      example: 2410
+    gmailErrors:
+      type: integer
+      minimum: 0
+      example: 6
+    geminiRequests:
+      type: integer
+      minimum: 0
+      example: 620
+    geminiErrors:
+      type: integer
+      minimum: 0
+      example: 2
+    geminiTotalTokens:
+      type: integer
+      minimum: 0
+      example: 245000
+  required:
+  - periodStart
+  - periodEnd
+  - gmailRequests
+  - gmailErrors
+  - geminiRequests
+  - geminiErrors
+  - geminiTotalTokens
+ApiUsageTrends:
+  type: object
+  additionalProperties: false
+  properties:
+    from:
+      type: string
+      format: date-time
+      example: '2026-04-14T00:00:00Z'
+    to:
+      type: string
+      format: date-time
+      example: '2026-04-21T00:00:00Z'
+    provider:
+      $ref: ./admin-api-usage.yaml#/ApiProviderFilter
+    granularity:
+      $ref: ./admin-api-usage.yaml#/UsageGranularity
+    series:
+      type: array
+      items:
+        $ref: ./admin-api-usage.yaml#/ApiUsageTrendBucket
+  required:
+  - from
+  - to
+  - provider
+  - granularity
+  - series

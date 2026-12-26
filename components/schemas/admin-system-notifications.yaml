@@ -1,0 +1,180 @@
+SystemNotificationType:
+  type: string
+  enum:
+  - maintenance
+  - incident
+  - announcement
+  example: maintenance
+SystemNotificationStatus:
+  type: string
+  enum:
+  - queued
+  - sending
+  - sent
+  - partial_failure
+  - failed
+  example: sent
+NotificationTargetAudience:
+  type: string
+  enum:
+  - all_active_users
+  - automation_enabled_users
+  - specific_users
+  example: all_active_users
+SendSystemNotificationRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    type:
+      $ref: ./admin-system-notifications.yaml#/SystemNotificationType
+    targetAudience:
+      $ref: ./admin-system-notifications.yaml#/NotificationTargetAudience
+    targetUserIds:
+      type: array
+      items:
+        type: string
+        example: usr-1042
+      maxItems: 500
+      uniqueItems: true
+      description: Required when targetAudience is specific_users; omitted or empty otherwise.
+    subject:
+      type: string
+      minLength: 3
+      maxLength: 200
+      example: '[MailCleaner] Scheduled Maintenance on April 27, 02:00 UTC'
+    body:
+      type: string
+      minLength: 10
+      maxLength: 5000
+      example: Automated cleaning jobs will be paused for 60 minutes during our scheduled maintenance window.
+  required:
+  - type
+  - targetAudience
+  - subject
+  - body
+SystemNotificationSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    notificationId:
+      type: string
+      example: snt-301
+    type:
+      $ref: ./admin-system-notifications.yaml#/SystemNotificationType
+    targetAudience:
+      $ref: ./admin-system-notifications.yaml#/NotificationTargetAudience
+    subject:
+      type: string
+      example: '[MailCleaner] Scheduled Maintenance on April 27, 02:00 UTC'
+    status:
+      $ref: ./admin-system-notifications.yaml#/SystemNotificationStatus
+    totalRecipients:
+      type: integer
+      minimum: 0
+      example: 320
+    sentCount:
+      type: integer
+      minimum: 0
+      example: 318
+    failedCount:
+      type: integer
+      minimum: 0
+      example: 2
+    createdByAdminId:
+      type: string
+      example: adm-01
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-20T08:00:00Z'
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T08:01:45Z'
+  required:
+  - notificationId
+  - type
+  - targetAudience
+  - subject
+  - status
+  - totalRecipients
+  - sentCount
+  - failedCount
+  - createdByAdminId
+  - createdAt
+SystemNotificationDetail:
+  type: object
+  additionalProperties: false
+  properties:
+    notificationId:
+      type: string
+      example: snt-301
+    type:
+      $ref: ./admin-system-notifications.yaml#/SystemNotificationType
+    targetAudience:
+      $ref: ./admin-system-notifications.yaml#/NotificationTargetAudience
+    subject:
+      type: string
+      example: '[MailCleaner] Scheduled Maintenance on April 27, 02:00 UTC'
+    body:
+      type: string
+      example: Automated cleaning jobs will be paused for 60 minutes during our scheduled maintenance window.
+    status:
+      $ref: ./admin-system-notifications.yaml#/SystemNotificationStatus
+    totalRecipients:
+      type: integer
+      minimum: 0
+      example: 320
+    sentCount:
+      type: integer
+      minimum: 0
+      example: 318
+    failedCount:
+      type: integer
+      minimum: 0
+      example: 2
+    failureSummary:
+      type:
+      - string
+      - 'null'
+      example: 2 recipient addresses bounced permanently.
+    createdByAdminId:
+      type: string
+      example: adm-01
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-20T08:00:00Z'
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T08:01:45Z'
+  required:
+  - notificationId
+  - type
+  - targetAudience
+  - subject
+  - body
+  - status
+  - totalRecipients
+  - sentCount
+  - failedCount
+  - createdByAdminId
+  - createdAt
+SystemNotificationPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./admin-system-notifications.yaml#/SystemNotificationSummary
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination

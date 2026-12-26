@@ -1,0 +1,382 @@
+AdminJobStatus:
+  type: string
+  enum:
+  - scheduled
+  - queued
+  - running
+  - completed
+  - partial_failure
+  - failed
+  - cancelled
+  example: failed
+AdminJobSummaryItem:
+  type: object
+  additionalProperties: false
+  properties:
+    jobId:
+      type: string
+      example: run-9014
+    userId:
+      type: string
+      example: usr-1042
+    mailboxId:
+      type: string
+      example: mbx-42
+    triggerType:
+      $ref: ./history.yaml#/TriggerType
+    status:
+      $ref: ./admin-jobs.yaml#/AdminJobStatus
+    scheduledAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T02:00:00Z'
+    startedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T02:00:04Z'
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T02:00:18Z'
+    durationMs:
+      type:
+      - integer
+      - 'null'
+      minimum: 0
+      example: 14000
+    totalScanned:
+      type: integer
+      minimum: 0
+      example: 120
+    totalCleaned:
+      type: integer
+      minimum: 0
+      example: 0
+    failureReason:
+      type:
+      - string
+      - 'null'
+      example: Gemini API rate limit exceeded (HTTP 429)
+    errorCode:
+      type:
+      - string
+      - 'null'
+      example: GEMINI_RATE_LIMITED
+    retryCount:
+      type: integer
+      minimum: 0
+      example: 1
+    canRetry:
+      type: boolean
+      example: true
+      description: True when status is failed/partial_failure, mailbox OAuth is connected, and no active job exists for the mailbox.
+  required:
+  - jobId
+  - userId
+  - mailboxId
+  - triggerType
+  - status
+  - totalScanned
+  - totalCleaned
+  - retryCount
+  - canRetry
+AdminJobPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./admin-jobs.yaml#/AdminJobSummaryItem
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination
+AdminJobsSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    totalScheduled:
+      type: integer
+      minimum: 0
+      example: 184
+      description: Total users with active upcoming scheduled cleaning jobs.
+    queued:
+      type: integer
+      minimum: 0
+      example: 4
+    running:
+      type: integer
+      minimum: 0
+      example: 7
+    completed:
+      type: integer
+      minimum: 0
+      example: 1240
+    partialFailure:
+      type: integer
+      minimum: 0
+      example: 15
+    failed:
+      type: integer
+      minimum: 0
+      example: 23
+    cancelled:
+      type: integer
+      minimum: 0
+      example: 9
+    retryableFailed:
+      type: integer
+      minimum: 0
+      example: 18
+  required:
+  - totalScheduled
+  - queued
+  - running
+  - completed
+  - partialFailure
+  - failed
+  - cancelled
+  - retryableFailed
+JobRetryAttempt:
+  type: object
+  additionalProperties: false
+  properties:
+    attemptNumber:
+      type: integer
+      minimum: 1
+      example: 1
+    triggeredBy:
+      type: string
+      enum:
+      - system_auto
+      - admin_manual
+      example: admin_manual
+    adminId:
+      type:
+      - string
+      - 'null'
+      example: adm-01
+    newJobId:
+      type: string
+      example: run-9020
+    createdAt:
+      type: string
+      format: date-time
+      example: '2026-04-20T09:30:00Z'
+  required:
+  - attemptNumber
+  - triggeredBy
+  - newJobId
+  - createdAt
+AdminJobDetail:
+  type: object
+  additionalProperties: false
+  description: Detailed execution metadata for a cleaning job. Excludes personal email subjects and bodies to preserve user privacy.
+  properties:
+    jobId:
+      type: string
+      example: run-9014
+    userId:
+      type: string
+      example: usr-1042
+    mailboxId:
+      type: string
+      example: mbx-42
+    mailboxConnectionState:
+      $ref: ./automation.yaml#/MailboxConnectionState
+    triggerType:
+      $ref: ./history.yaml#/TriggerType
+    status:
+      $ref: ./admin-jobs.yaml#/AdminJobStatus
+    scheduledAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T02:00:00Z'
+    startedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T02:00:04Z'
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+      example: '2026-04-20T02:00:18Z'
+    durationMs:
+      type:
+      - integer
+      - 'null'
+      minimum: 0
+      example: 14000
+    totalScanned:
+      type: integer
+      minimum: 0
+      example: 120
+    totalCleaned:
+      type: integer
+      minimum: 0
+      example: 0
+    totalWhitelistedKept:
+      type: integer
+      minimum: 0
+      example: 14
+    totalBlacklistedCleaned:
+      type: integer
+      minimum: 0
+      example: 0
+    totalAiClassifiedCleaned:
+      type: integer
+      minimum: 0
+      example: 0
+    totalFailed:
+      type: integer
+      minimum: 0
+      example: 106
+    storageFreedBytes:
+      type: integer
+      minimum: 0
+      example: 0
+    errorCode:
+      type:
+      - string
+      - 'null'
+      example: GEMINI_RATE_LIMITED
+    failureReason:
+      type:
+      - string
+      - 'null'
+      example: Gemini API rate limit exceeded (HTTP 429) during batch classification.
+    correlationId:
+      type: string
+      example: corr-7f9a2b10
+    retryCount:
+      type: integer
+      minimum: 0
+      example: 1
+    canRetry:
+      type: boolean
+      example: true
+    retryHistory:
+      type: array
+      items:
+        $ref: ./admin-jobs.yaml#/JobRetryAttempt
+  required:
+  - jobId
+  - userId
+  - mailboxId
+  - mailboxConnectionState
+  - triggerType
+  - status
+  - totalScanned
+  - totalCleaned
+  - totalWhitelistedKept
+  - totalBlacklistedCleaned
+  - totalAiClassifiedCleaned
+  - totalFailed
+  - storageFreedBytes
+  - correlationId
+  - retryCount
+  - canRetry
+  - retryHistory
+RetryJobRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    reason:
+      type:
+      - string
+      - 'null'
+      maxLength: 255
+      example: Gemini API quota restored; safe to re-run.
+RetryJobResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    originalJobId:
+      type: string
+      example: run-9014
+    retryJobId:
+      type: string
+      example: run-9020
+    status:
+      $ref: ./admin-jobs.yaml#/AdminJobStatus
+    queuedAt:
+      type: string
+      format: date-time
+      example: '2026-04-20T09:30:00Z'
+  required:
+  - originalJobId
+  - retryJobId
+  - status
+  - queuedAt
+BatchRetryJobsRequest:
+  type: object
+  additionalProperties: false
+  properties:
+    jobIds:
+      type: array
+      minItems: 1
+      maxItems: 50
+      uniqueItems: true
+      items:
+        type: string
+        example: run-9014
+    reason:
+      type:
+      - string
+      - 'null'
+      maxLength: 255
+      example: Bulk retry after transient Gemini outage.
+  required:
+  - jobIds
+BatchRetryItemResult:
+  type: object
+  additionalProperties: false
+  properties:
+    jobId:
+      type: string
+      example: run-9014
+    outcome:
+      type: string
+      enum:
+      - retried
+      - not_eligible
+      - mailbox_disconnected
+      - already_running
+      - not_found
+      example: retried
+    retryJobId:
+      type:
+      - string
+      - 'null'
+      example: run-9020
+    message:
+      type:
+      - string
+      - 'null'
+      example: null
+  required:
+  - jobId
+  - outcome
+BatchRetryJobsResponse:
+  type: object
+  additionalProperties: false
+  properties:
+    results:
+      type: array
+      items:
+        $ref: ./admin-jobs.yaml#/BatchRetryItemResult
+  required:
+  - results

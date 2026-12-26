@@ -1,0 +1,101 @@
+system_notifications:
+  get:
+    tags:
+    - Admin System Notifications
+    operationId: listSystemNotifications
+    summary: List system email notification broadcasts
+    description: Admin only. Returns paginated history of maintenance, incident, and announcement emails
+      sent to users. Newest first.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/notificationType
+    - $ref: ../../components/parameters/filtering.yaml#/notificationStatus
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-notifications.yaml#/SystemNotificationPage
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-notifications.yaml#/SystemNotificationPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+  post:
+    tags:
+    - Admin System Notifications
+    operationId: sendSystemNotification
+    summary: Send system maintenance or incident email to users
+    description: Admin only. Queues an asynchronous email broadcast to the selected audience
+      (all_active_users, automation_enabled_users, or specific_users). Requires Idempotency-Key.
+      Emits an audit log event.
+    parameters:
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin-system-notifications.yaml#/SendSystemNotificationRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/admin-system-notifications.yaml#/SendSystemNotificationRequest
+    responses:
+      '202':
+        description: System notification broadcast queued.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-notifications.yaml#/SystemNotificationSummary
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-notifications.yaml#/SystemNotificationSummary
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+      '503':
+        $ref: ../../components/responses/errors.yaml#/E503
+system_notifications_notificationId:
+  get:
+    tags:
+    - Admin System Notifications
+    operationId: getSystemNotificationDetail
+    summary: Read system email notification details
+    description: Admin only. Returns full message body, delivery counts, and failure summary for a
+      specific system email broadcast.
+    parameters:
+    - in: path
+      name: notificationId
+      required: true
+      schema:
+        type: string
+        example: snt-301
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-notifications.yaml#/SystemNotificationDetail
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-notifications.yaml#/SystemNotificationDetail
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404

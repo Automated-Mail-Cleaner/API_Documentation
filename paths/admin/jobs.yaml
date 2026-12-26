@@ -1,0 +1,170 @@
+jobs:
+  get:
+    tags:
+    - Admin Job Management
+    operationId: listAdminJobs
+    summary: List all cleaning jobs
+    description: Admin only. Returns paginated cleaning jobs across all users with status, execution
+      start/end times, failure reason, and retry eligibility. Newest first.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/adminJobStatus
+    - $ref: ../../components/parameters/filtering.yaml#/triggerType
+    - $ref: ../../components/parameters/filtering.yaml#/userId
+    - $ref: ../../components/parameters/filtering.yaml#/from
+    - $ref: ../../components/parameters/filtering.yaml#/to
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-jobs.yaml#/AdminJobPage
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-jobs.yaml#/AdminJobPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+jobs_summary:
+  get:
+    tags:
+    - Admin Job Management
+    operationId: getAdminJobsSummary
+    summary: Read cleaning jobs status summary
+    description: Admin only. Returns aggregate counts of scheduled, queued, running, completed, failed,
+      cancelled, and retryable failed jobs.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-jobs.yaml#/AdminJobsSummary
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-jobs.yaml#/AdminJobsSummary
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+jobs_jobId:
+  get:
+    tags:
+    - Admin Job Management
+    operationId: getAdminJobDetail
+    summary: Read cleaning job execution details
+    description: Admin only. Returns execution timestamps, failure reason, error code, retry history,
+      and aggregate counts for a cleaning job. Excludes private email subjects and contents.
+    parameters:
+    - in: path
+      name: jobId
+      required: true
+      schema:
+        type: string
+        example: run-9014
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-jobs.yaml#/AdminJobDetail
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-jobs.yaml#/AdminJobDetail
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+jobs_jobId_retry:
+  post:
+    tags:
+    - Admin Job Management
+    operationId: retryFailedJob
+    summary: Safely retry a failed cleaning job
+    description: Admin only. Re-queues a failed or partial_failure job when safe (mailbox OAuth is
+      connected and no active job is running for the same mailbox). Requires Idempotency-Key. Emits
+      an audit log event.
+    parameters:
+    - in: path
+      name: jobId
+      required: true
+      schema:
+        type: string
+        example: run-9014
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin-jobs.yaml#/RetryJobRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/admin-jobs.yaml#/RetryJobRequest
+    responses:
+      '202':
+        description: Retry job queued.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-jobs.yaml#/RetryJobResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-jobs.yaml#/RetryJobResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+jobs_batch_retry:
+  post:
+    tags:
+    - Admin Job Management
+    operationId: batchRetryFailedJobs
+    summary: Bulk retry failed cleaning jobs
+    description: Admin only. Accepts 1 to 50 distinct job IDs and safely retries each eligible job in
+      input order. Partial success returns 200 with per-job outcomes. Emits an audit log event.
+    parameters:
+    - $ref: ../../components/headers/idempotency.yaml#/key
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin-jobs.yaml#/BatchRetryJobsRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/admin-jobs.yaml#/BatchRetryJobsRequest
+    responses:
+      '200':
+        description: Batch retry processed.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-jobs.yaml#/BatchRetryJobsResponse
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-jobs.yaml#/BatchRetryJobsResponse
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '409':
+        $ref: ../../components/responses/errors.yaml#/E409

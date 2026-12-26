@@ -1,0 +1,123 @@
+LogLevel:
+  type: string
+  enum:
+  - info
+  - warn
+  - error
+  example: error
+LogService:
+  type: string
+  enum:
+  - scheduler
+  - cleaning_worker
+  - gmail_client
+  - gemini_client
+  - mail_reporter
+  - system
+  example: gemini_client
+SystemLogSummary:
+  type: object
+  additionalProperties: false
+  properties:
+    logId:
+      type: string
+      example: log-88102
+    timestamp:
+      type: string
+      format: date-time
+      example: '2026-04-20T02:00:18Z'
+    level:
+      $ref: ./admin-system-logs.yaml#/LogLevel
+    service:
+      $ref: ./admin-system-logs.yaml#/LogService
+    eventCode:
+      type: string
+      example: GEMINI_RATE_LIMITED
+    message:
+      type: string
+      example: Gemini API returned HTTP 429 during batch classification for job run-9014.
+    jobId:
+      type:
+      - string
+      - 'null'
+      example: run-9014
+    userId:
+      type:
+      - string
+      - 'null'
+      example: usr-1042
+    correlationId:
+      type: string
+      example: corr-7f9a2b10
+  required:
+  - logId
+  - timestamp
+  - level
+  - service
+  - eventCode
+  - message
+  - correlationId
+SystemLogDetail:
+  type: object
+  additionalProperties: false
+  properties:
+    logId:
+      type: string
+      example: log-88102
+    timestamp:
+      type: string
+      format: date-time
+      example: '2026-04-20T02:00:18Z'
+    level:
+      $ref: ./admin-system-logs.yaml#/LogLevel
+    service:
+      $ref: ./admin-system-logs.yaml#/LogService
+    eventCode:
+      type: string
+      example: GEMINI_RATE_LIMITED
+    message:
+      type: string
+      example: Gemini API returned HTTP 429 during batch classification for job run-9014.
+    jobId:
+      type:
+      - string
+      - 'null'
+      example: run-9014
+    userId:
+      type:
+      - string
+      - 'null'
+      example: usr-1042
+    correlationId:
+      type: string
+      example: corr-7f9a2b10
+    metadata:
+      type: object
+      additionalProperties: true
+      description: Sanitized technical metadata (HTTP status, retryAfterMs, batchSize). OAuth tokens and email contents are always redacted.
+      example:
+        httpStatus: 429
+        retryAfterMs: 30000
+        batchSize: 50
+  required:
+  - logId
+  - timestamp
+  - level
+  - service
+  - eventCode
+  - message
+  - correlationId
+  - metadata
+SystemLogPage:
+  type: object
+  additionalProperties: false
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./admin-system-logs.yaml#/SystemLogSummary
+    pagination:
+      $ref: ./common.yaml#/Page
+  required:
+  - items
+  - pagination

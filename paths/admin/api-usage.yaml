@@ -1,0 +1,85 @@
+api_usage_summary:
+  get:
+    tags:
+    - Admin API Usage
+    operationId: getApiUsageSummary
+    summary: Read Gmail API and Gemini API usage summary
+    description: Admin only. Aggregates request counts, error rates, HTTP 429 rate limits, quota usage
+      percentage, average latency, Gemini token consumption, estimated cost, and AI calls saved by
+      whitelist/blacklist rules over the requested time window.
+    parameters:
+    - in: query
+      name: from
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-01T00:00:00Z'
+      description: Inclusive start timestamp (RFC 3339).
+    - in: query
+      name: to
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-30T23:59:59Z'
+      description: Exclusive end timestamp (RFC 3339). Must follow from.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-api-usage.yaml#/ApiUsageSummary
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-api-usage.yaml#/ApiUsageSummary
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+api_usage_trends:
+  get:
+    tags:
+    - Admin API Usage
+    operationId: getApiUsageTrends
+    summary: Read Gmail and Gemini API usage trends
+    description: Admin only. Returns time-series API usage buckets (by hour, day, or week) for Gmail API
+      and Gemini API to power monitoring charts.
+    parameters:
+    - in: query
+      name: from
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-14T00:00:00Z'
+      description: Inclusive start timestamp (RFC 3339).
+    - in: query
+      name: to
+      required: true
+      schema:
+        type: string
+        format: date-time
+        example: '2026-04-21T00:00:00Z'
+      description: Exclusive end timestamp (RFC 3339). Must follow from.
+    - $ref: ../../components/parameters/filtering.yaml#/apiProvider
+    - $ref: ../../components/parameters/filtering.yaml#/usageGranularity
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-api-usage.yaml#/ApiUsageTrends
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-api-usage.yaml#/ApiUsageTrends
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403

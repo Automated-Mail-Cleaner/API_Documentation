@@ -1,0 +1,92 @@
+system_settings:
+  get:
+    tags:
+    - Admin System Settings
+    operationId: getAdminSystemSettings
+    summary: Read system settings and maintenance mode
+    description: Admin only. Returns global default cleaning settings, system limits (caps, concurrency,
+      daily API limits), and current maintenance mode state.
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-settings.yaml#/SystemSettings
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-settings.yaml#/SystemSettings
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+  put:
+    tags:
+    - Admin System Settings
+    operationId: replaceAdminSystemSettings
+    summary: Update system default settings and limits
+    description: Admin only. Replaces global default cleaning policies and system limits. Emits an audit
+      log event to Member 1 Audit Logs.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin-system-settings.yaml#/ReplaceSystemSettingsRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/admin-system-settings.yaml#/ReplaceSystemSettingsRequest
+    responses:
+      '200':
+        description: System settings updated.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-settings.yaml#/SystemSettings
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-settings.yaml#/SystemSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422
+maintenance_mode:
+  patch:
+    tags:
+    - Admin System Settings
+    operationId: updateMaintenanceMode
+    summary: Toggle or update maintenance mode
+    description: Admin only. Enables or disables Maintenance Mode, sets the user-facing banner message
+      and estimated end time, and optionally pauses the automatic cleaning scheduler. Emits an audit
+      log event.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin-system-settings.yaml#/UpdateMaintenanceModeRequest
+          examples:
+            sample:
+              $ref: ../../components/examples/admin-system-settings.yaml#/UpdateMaintenanceModeRequest
+    responses:
+      '200':
+        description: Maintenance mode updated.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-settings.yaml#/SystemSettings
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-settings.yaml#/SystemSettings
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '422':
+        $ref: ../../components/responses/errors.yaml#/E422

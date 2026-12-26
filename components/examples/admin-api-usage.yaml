@@ -1,0 +1,43 @@
+ApiUsageSummary:
+  value:
+    from: '2026-04-01T00:00:00Z'
+    to: '2026-04-30T23:59:59Z'
+    gmail:
+      totalRequests: 48210
+      successfulRequests: 47980
+      rateLimitedRequests: 140
+      errorRequests: 90
+      quotaUsedPercent: 19.28
+      avgLatencyMs: 245
+    gemini:
+      totalRequests: 12450
+      successfulRequests: 12390
+      rateLimitedRequests: 42
+      errorRequests: 18
+      inputTokens: 4250000
+      outputTokens: 610000
+      estimatedCostUsd: 1.84
+      quotaUsedPercent: 24.9
+      avgLatencyMs: 680
+      aiCallsSavedByRules: 8920
+ApiUsageTrends:
+  value:
+    from: '2026-04-18T00:00:00Z'
+    to: '2026-04-20T00:00:00Z'
+    provider: all
+    granularity: day
+    series:
+    - periodStart: '2026-04-18T00:00:00Z'
+      periodEnd: '2026-04-19T00:00:00Z'
+      gmailRequests: 2180
+      gmailErrors: 3
+      geminiRequests: 540
+      geminiErrors: 1
+      geminiTotalTokens: 212000
+    - periodStart: '2026-04-19T00:00:00Z'
+      periodEnd: '2026-04-20T00:00:00Z'
+      gmailRequests: 2410
+      gmailErrors: 6
+      geminiRequests: 620
+      geminiErrors: 2
+      geminiTotalTokens: 245000

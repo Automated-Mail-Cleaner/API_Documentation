@@ -1,0 +1,64 @@
+system_logs:
+  get:
+    tags:
+    - Admin System Logs
+    operationId: listSystemLogs
+    summary: List system activity and error logs
+    description: Admin only. Returns paginated operational and error logs across scheduler, workers,
+      Gmail/Gemini clients, and mail reporter. Sensitive credentials and email contents are redacted.
+      Newest first.
+    parameters:
+    - $ref: ../../components/parameters/pagination.yaml#/page
+    - $ref: ../../components/parameters/pagination.yaml#/size
+    - $ref: ../../components/parameters/filtering.yaml#/logLevel
+    - $ref: ../../components/parameters/filtering.yaml#/logService
+    - $ref: ../../components/parameters/filtering.yaml#/correlationId
+    - $ref: ../../components/parameters/filtering.yaml#/from
+    - $ref: ../../components/parameters/filtering.yaml#/to
+    - $ref: ../../components/parameters/filtering.yaml#/q
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-logs.yaml#/SystemLogPage
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-logs.yaml#/SystemLogPage
+      '400':
+        $ref: ../../components/responses/errors.yaml#/E400
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+system_logs_logId:
+  get:
+    tags:
+    - Admin System Logs
+    operationId: getSystemLogDetail
+    summary: Read system log entry details
+    description: Admin only. Returns a single system log entry including sanitized technical metadata.
+    parameters:
+    - in: path
+      name: logId
+      required: true
+      schema:
+        type: string
+        example: log-88102
+    responses:
+      '200':
+        description: Successful response.
+        content:
+          application/json:
+            schema:
+              $ref: ../../components/schemas/admin-system-logs.yaml#/SystemLogDetail
+            examples:
+              sample:
+                $ref: ../../components/examples/admin-system-logs.yaml#/SystemLogDetail
+      '401':
+        $ref: ../../components/responses/errors.yaml#/E401
+      '403':
+        $ref: ../../components/responses/errors.yaml#/E403
+      '404':
+        $ref: ../../components/responses/errors.yaml#/E404
