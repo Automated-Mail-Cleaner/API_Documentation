@@ -1,0 +1,12 @@
+ConnectionHealthPage:
+  value:
+    items:
+      -
+        userId: "example-01"
+        connectionState: "connected"
+        checkedAt: "2026-04-20T12:00:00Z"
+    page:
+      page: 0
+      size: 20
+      totalElements: 1
+      totalPages: 1

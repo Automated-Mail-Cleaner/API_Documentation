@@ -1,0 +1,232 @@
+mailboxes_mailboxId_runs_runId_readiness:
+  post:
+    tags: ["Mail Processing"]
+    summary: "Check mailbox readiness"
+    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Refresh credentials if necessary. Return 204 only for a usable grant, 403 for insufficient scope and 409 for reconnect required."
+    operationId: "checkMailboxReadiness"
+    security:
+      -
+        InternalApiKey: []
+    parameters:
+      -
+        name: "mailboxId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+      -
+        name: "runId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+    responses:
+      "204":
+        description: "Check mailbox readiness succeeded."
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+      "503":
+        $ref: "../../components/responses/errors.yaml#/E503"
+mailboxes_mailboxId_runs_runId_scan:
+  post:
+    tags: ["Mail Processing"]
+    summary: "Scan candidate metadata"
+    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. List Gmail messages for the run mailbox and fetch metadata only. Exclude Trash and apply settings as a minimum safety policy. A page can be empty with a continuation token. Continue until the token is absent."
+    operationId: "scanRunCandidates"
+    security:
+      -
+        InternalApiKey: []
+    parameters:
+      -
+        name: "mailboxId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+      -
+        name: "runId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/mail-processing.yaml#/ScanOptions"
+          examples:
+            sample:
+              $ref: "../../components/examples/mail-processing.yaml#/ScanOptions"
+    responses:
+      "200":
+        description: "Scan candidate metadata succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/mail-processing.yaml#/CandidatePage"
+            examples:
+              sample:
+                $ref: "../../components/examples/mail-processing.yaml#/CandidatePage"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+      "503":
+        $ref: "../../components/responses/errors.yaml#/E503"
+mailboxes_mailboxId_runs_runId_classifications:
+  post:
+    tags: ["Mail Processing"]
+    summary: "Classify eligible candidates"
+    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Resolve IDs against the run scan and Member 2 rule decisions. Reject out-of-run IDs or unapproved candidates. Return one result per input in order. Invalid, uncertain or unavailable results are kept."
+    operationId: "classifyRunCandidates"
+    security:
+      -
+        InternalApiKey: []
+    parameters:
+      -
+        name: "mailboxId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+      -
+        name: "runId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+      -
+        $ref: "../../components/headers/idempotency.yaml#/key"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/mail-processing.yaml#/Batch"
+          examples:
+            sample:
+              $ref: "../../components/examples/mail-processing.yaml#/Batch"
+    responses:
+      "200":
+        description: "Classify eligible candidates succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/mail-processing.yaml#/ClassificationBatch"
+            examples:
+              sample:
+                $ref: "../../components/examples/mail-processing.yaml#/ClassificationBatch"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+      "503":
+        $ref: "../../components/responses/errors.yaml#/E503"
+mailboxes_mailboxId_runs_runId_trash:
+  post:
+    tags: ["Mail Processing"]
+    summary: "Move approved messages to Trash"
+    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Revalidate run decisions and safety before each write. Use Gmail messages.trash with gmail.modify. Return 200 with one outcome per ID, including mixed outcomes. Record outcomes in run history, counting each newly trashed message once."
+    operationId: "trashRunMessages"
+    security:
+      -
+        InternalApiKey: []
+    parameters:
+      -
+        name: "mailboxId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+      -
+        name: "runId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+      -
+        $ref: "../../components/headers/idempotency.yaml#/key"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/mail-processing.yaml#/Batch"
+          examples:
+            sample:
+              $ref: "../../components/examples/mail-processing.yaml#/Batch"
+    responses:
+      "200":
+        description: "Move approved messages to Trash succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/mail-processing.yaml#/TrashBatch"
+            examples:
+              sample:
+                $ref: "../../components/examples/mail-processing.yaml#/TrashBatch"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+      "503":
+        $ref: "../../components/responses/errors.yaml#/E503"

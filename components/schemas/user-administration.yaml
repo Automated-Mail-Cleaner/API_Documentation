@@ -1,0 +1,48 @@
+UserRecord:
+  type: "object"
+  additionalProperties: false
+  required: ["userId", "email", "displayName", "accountState"]
+  properties:
+    userId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    email:
+      type: "string"
+      example: "alex@example.com"
+      format: "email"
+    displayName:
+      type: "string"
+      example: "Alex Morgan"
+      minLength: 1
+      maxLength: 100
+    accountState:
+      type: "string"
+      enum: ["active", "locked"]
+      example: "active"
+AccountStateChange:
+  type: "object"
+  additionalProperties: false
+  required: ["accountState", "reason"]
+  properties:
+    accountState:
+      type: "string"
+      enum: ["locked", "active"]
+      example: "locked"
+    reason:
+      type: "string"
+      example: "Account owner requested review"
+      minLength: 1
+      maxLength: 250
+UserRecordPage:
+  type: "object"
+  additionalProperties: false
+  required: ["items", "page"]
+  properties:
+    items:
+      type: "array"
+      items:
+        $ref: "./user-administration.yaml#/UserRecord"
+    page:
+      $ref: "./common.yaml#/Page"

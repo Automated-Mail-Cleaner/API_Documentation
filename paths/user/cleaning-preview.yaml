@@ -1,0 +1,40 @@
+cleaning_previews:
+  post:
+    tags: ["Cleaning Preview"]
+    summary: "Preview a cleaning batch"
+    description: "Synchronously evaluate one metadata page using current settings, sender rules and active categories. Keep uncertain results. Preview changes no messages, run history or rule hit counts."
+    operationId: "previewCleaning"
+    security:
+      -
+        Bearer: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/mail-processing.yaml#/ScanOptions"
+          examples:
+            sample:
+              $ref: "../../components/examples/mail-processing.yaml#/ScanOptions"
+    responses:
+      "200":
+        description: "Preview a cleaning batch succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/cleaning-preview.yaml#/PreviewPage"
+            examples:
+              sample:
+                $ref: "../../components/examples/cleaning-preview.yaml#/PreviewPage"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+      "503":
+        $ref: "../../components/responses/errors.yaml#/E503"

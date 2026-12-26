@@ -1,0 +1,46 @@
+gmail_connections:
+  get:
+    tags: ["Connection Monitoring"]
+    summary: "Inspect Gmail connection health"
+    description: "ADMIN only. Read stored health and sanitized error codes. No live inbox reads."
+    operationId: "listGmailConnectionHealth"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        $ref: "../../components/parameters/pagination.yaml#/page"
+      -
+        $ref: "../../components/parameters/pagination.yaml#/size"
+      -
+        name: "sort"
+        schema:
+          type: "string"
+          enum: ["userId", "checkedAt"]
+          example: "userId"
+        in: "query"
+        required: false
+      -
+        name: "connectionState"
+        schema:
+          type: "string"
+          enum: ["connected", "token_expired", "disconnected"]
+          example: "connected"
+        in: "query"
+        required: false
+    responses:
+      "200":
+        description: "Inspect Gmail connection health succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/connection-monitoring.yaml#/ConnectionHealthPage"
+            examples:
+              sample:
+                $ref: "../../components/examples/connection-monitoring.yaml#/ConnectionHealthPage"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"

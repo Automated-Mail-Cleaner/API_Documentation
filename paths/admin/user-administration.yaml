@@ -1,0 +1,144 @@
+users:
+  get:
+    tags: ["User Administration"]
+    summary: "Search user accounts"
+    description: "ADMIN only. Search email or display name by substring. List USER accounts only. Apply filters before totals and use userId to break sort ties."
+    operationId: "listManagedUsers"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        $ref: "../../components/parameters/pagination.yaml#/page"
+      -
+        $ref: "../../components/parameters/pagination.yaml#/size"
+      -
+        name: "sort"
+        schema:
+          type: "string"
+          enum: ["userId", "displayName"]
+          example: "userId"
+        in: "query"
+        required: false
+      -
+        name: "q"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "query"
+        required: false
+      -
+        name: "accountState"
+        schema:
+          type: "string"
+          enum: ["active", "locked"]
+          example: "active"
+        in: "query"
+        required: false
+    responses:
+      "200":
+        description: "Search user accounts succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/user-administration.yaml#/UserRecordPage"
+            examples:
+              sample:
+                $ref: "../../components/examples/user-administration.yaml#/UserRecordPage"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+users_userId:
+  get:
+    tags: ["User Administration"]
+    summary: "View user account"
+    description: "ADMIN only. Return administrative account fields for a USER."
+    operationId: "getManagedUser"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        name: "userId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+    responses:
+      "200":
+        description: "View user account succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/user-administration.yaml#/UserRecord"
+            examples:
+              sample:
+                $ref: "../../components/examples/user-administration.yaml#/UserRecord"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+users_userId_state:
+  put:
+    tags: ["User Administration"]
+    summary: "Lock or unlock a user"
+    description: "ADMIN only. Require a reason and a USER target. Lock revokes sessions and pauses automation. Unlock permits fresh login and requires explicit automation re-enable. Audit each transition once."
+    operationId: "setUserAccountState"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        name: "userId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+      -
+        $ref: "../../components/headers/idempotency.yaml#/key"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/user-administration.yaml#/AccountStateChange"
+          examples:
+            sample:
+              $ref: "../../components/examples/user-administration.yaml#/AccountStateChange"
+    responses:
+      "200":
+        description: "Lock or unlock a user succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/user-administration.yaml#/UserRecord"
+            examples:
+              sample:
+                $ref: "../../components/examples/user-administration.yaml#/UserRecord"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"

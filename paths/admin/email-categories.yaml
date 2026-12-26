@@ -1,0 +1,180 @@
+email_categories:
+  get:
+    tags: ["Email Categories"]
+    summary: "List categories"
+    description: "ADMIN only. Filter by active state and search by name."
+    operationId: "listEmailCategories"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        $ref: "../../components/parameters/pagination.yaml#/page"
+      -
+        $ref: "../../components/parameters/pagination.yaml#/size"
+      -
+        name: "sort"
+        schema:
+          type: "string"
+          enum: ["categoryId", "name"]
+          example: "categoryId"
+        in: "query"
+        required: false
+      -
+        name: "active"
+        schema:
+          type: "boolean"
+          example: true
+        in: "query"
+        required: false
+      -
+        name: "q"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "query"
+        required: false
+    responses:
+      "200":
+        description: "List categories succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/email-categories.yaml#/CategoryPage"
+            examples:
+              sample:
+                $ref: "../../components/examples/email-categories.yaml#/CategoryPage"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+  post:
+    tags: ["Email Categories"]
+    summary: "Create a category"
+    description: "ADMIN only. Assign a stable ID. Names are case-insensitively unique. New categories can support classification and preview."
+    operationId: "createEmailCategory"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        $ref: "../../components/headers/idempotency.yaml#/key"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/email-categories.yaml#/CategoryInput"
+          examples:
+            sample:
+              $ref: "../../components/examples/email-categories.yaml#/CategoryInput"
+    responses:
+      "201":
+        description: "Create a category succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/email-categories.yaml#/Category"
+            examples:
+              sample:
+                $ref: "../../components/examples/email-categories.yaml#/Category"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"
+email_categories_categoryId:
+  get:
+    tags: ["Email Categories"]
+    summary: "View category"
+    description: "ADMIN only. Resolve the immutable catalog ID."
+    operationId: "getEmailCategory"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        name: "categoryId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+    responses:
+      "200":
+        description: "View category succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/email-categories.yaml#/Category"
+            examples:
+              sample:
+                $ref: "../../components/examples/email-categories.yaml#/Category"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+  patch:
+    tags: ["Email Categories"]
+    summary: "Edit or deactivate category"
+    description: "ADMIN only. Set active to false to retire a category. Preserve historical references. Exclude inactive categories from new cleaning decisions."
+    operationId: "updateEmailCategory"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        name: "categoryId"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "path"
+        required: true
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/email-categories.yaml#/CategoryUpdate"
+          examples:
+            sample:
+              $ref: "../../components/examples/email-categories.yaml#/CategoryUpdate"
+    responses:
+      "200":
+        description: "Edit or deactivate category succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/email-categories.yaml#/Category"
+            examples:
+              sample:
+                $ref: "../../components/examples/email-categories.yaml#/Category"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "404":
+        $ref: "../../components/responses/errors.yaml#/E404"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"

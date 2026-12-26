@@ -1,0 +1,36 @@
+ConnectionHealth:
+  type: "object"
+  additionalProperties: false
+  required: ["userId", "connectionState", "checkedAt"]
+  properties:
+    userId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    mailboxId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    connectionState:
+      $ref: "./automation.yaml#/MailboxConnectionState"
+    checkedAt:
+      type: "string"
+      example: "2026-04-20T12:00:00Z"
+      format: "date-time"
+    errorCode:
+      type: "string"
+      enum: ["grant_revoked", "scope_missing", "provider_unavailable"]
+      example: "grant_revoked"
+ConnectionHealthPage:
+  type: "object"
+  additionalProperties: false
+  required: ["items", "page"]
+  properties:
+    items:
+      type: "array"
+      items:
+        $ref: "./connection-monitoring.yaml#/ConnectionHealth"
+    page:
+      $ref: "./common.yaml#/Page"

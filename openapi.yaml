@@ -1,10 +1,10 @@
 openapi: 3.1.0
 
 info:
-  title: MailCleaner | Member 2 API contracts
-  version: 0.2.0
+  title: MailCleaner | Member 1 and Member 2 API contracts
+  version: 0.3.0
   description: >
-    Design-first OpenAPI 3.1 contracts for Member 2 covering:
+    Design-first OpenAPI 3.1 contracts for identity, Gmail connection and processing, cleaning preview, account administration, categories and audit, alongside Member 2 modules covering:
     (1) User Configuration & Automation (Cleaning Settings, Whitelist/Blacklist Sender Rules,
     Automatic Cleaning & Email Reporting, Cleaning History & Details, Dashboard & Statistics);
     (2) Admin System Administration, Job Management & Monitoring (System Settings & Maintenance Mode,
@@ -12,7 +12,7 @@ info:
     System Logs, and Admin Dashboard & Statistics).
     Examples use synthetic identifiers.
   contact:
-    name: MailCleaner Development Team (Member 2)
+    name: MailCleaner Development Team
 
 servers:
   - url: http://localhost:8080
@@ -41,6 +41,36 @@ tags:
     description: Admin — Inspect operational activity and error logs across backend services and workers.
   - name: Admin Dashboard & Statistics
     description: Admin — System-wide user cleaning statistics, job status breakdown, automation health, and API usage overview.
+  -
+    name: "Authentication"
+    description: "Authentication contracts for Member 1."
+  -
+    name: "Profile"
+    description: "Profile contracts for Member 1."
+  -
+    name: "Gmail Connection"
+    description: "Gmail Connection contracts for Member 1."
+  -
+    name: "Cleaning Preview"
+    description: "Cleaning Preview contracts for Member 1."
+  -
+    name: "Mail Processing"
+    description: "Mail Processing contracts for Member 1."
+  -
+    name: "User Administration"
+    description: "User Administration contracts for Member 1."
+  -
+    name: "Connection Monitoring"
+    description: "Connection Monitoring contracts for Member 1."
+  -
+    name: "Classification Monitoring"
+    description: "Classification Monitoring contracts for Member 1."
+  -
+    name: "Email Categories"
+    description: "Email Categories contracts for Member 1."
+  -
+    name: "Audit Logs"
+    description: "Audit Logs contracts for Member 1."
 
 security:
   - Bearer: []
@@ -110,6 +140,58 @@ paths:
     $ref: ./paths/admin/dashboard.yaml#/dashboard_overview
   /api/v1/admin/dashboard/statistics:
     $ref: ./paths/admin/dashboard.yaml#/dashboard_statistics
+  /api/v1/user/auth/sign-up:
+    $ref: "./paths/user/authentication.yaml#/auth_sign_up"
+  /api/v1/user/auth/verify-email:
+    $ref: "./paths/user/authentication.yaml#/auth_verify_email"
+  /api/v1/user/auth/login:
+    $ref: "./paths/user/authentication.yaml#/auth_login"
+  /api/v1/user/auth/logout:
+    $ref: "./paths/user/authentication.yaml#/auth_logout"
+  /api/v1/user/auth/forgot-password:
+    $ref: "./paths/user/authentication.yaml#/auth_forgot_password"
+  /api/v1/user/auth/reset-password:
+    $ref: "./paths/user/authentication.yaml#/auth_reset_password"
+  /api/v1/user/profile:
+    $ref: "./paths/user/profile.yaml#/profile"
+  /api/v1/user/profile/password:
+    $ref: "./paths/user/profile.yaml#/profile_password"
+  /api/v1/user/gmail-connection/connect:
+    $ref: "./paths/user/gmail-connection.yaml#/gmail_connection_connect"
+  /api/v1/user/gmail-connection/switch:
+    $ref: "./paths/user/gmail-connection.yaml#/gmail_connection_switch"
+  /api/v1/user/gmail-connection/callback:
+    $ref: "./paths/user/gmail-connection.yaml#/gmail_connection_callback"
+  /api/v1/user/gmail-connection:
+    $ref: "./paths/user/gmail-connection.yaml#/gmail_connection"
+  /api/v1/user/cleaning-previews:
+    $ref: "./paths/user/cleaning-preview.yaml#/cleaning_previews"
+  /api/v1/internal/mailboxes/{mailboxId}/runs/{runId}/readiness:
+    $ref: "./paths/internal/mail-processing.yaml#/mailboxes_mailboxId_runs_runId_readiness"
+  /api/v1/internal/mailboxes/{mailboxId}/runs/{runId}/scan:
+    $ref: "./paths/internal/mail-processing.yaml#/mailboxes_mailboxId_runs_runId_scan"
+  /api/v1/internal/mailboxes/{mailboxId}/runs/{runId}/classifications:
+    $ref: "./paths/internal/mail-processing.yaml#/mailboxes_mailboxId_runs_runId_classifications"
+  /api/v1/internal/mailboxes/{mailboxId}/runs/{runId}/trash:
+    $ref: "./paths/internal/mail-processing.yaml#/mailboxes_mailboxId_runs_runId_trash"
+  /api/v1/admin/users:
+    $ref: "./paths/admin/user-administration.yaml#/users"
+  /api/v1/admin/users/{userId}:
+    $ref: "./paths/admin/user-administration.yaml#/users_userId"
+  /api/v1/admin/users/{userId}/state:
+    $ref: "./paths/admin/user-administration.yaml#/users_userId_state"
+  /api/v1/admin/gmail-connections:
+    $ref: "./paths/admin/connection-monitoring.yaml#/gmail_connections"
+  /api/v1/admin/classification-statistics:
+    $ref: "./paths/admin/classification-monitoring.yaml#/classification_statistics"
+  /api/v1/admin/email-categories:
+    $ref: "./paths/admin/email-categories.yaml#/email_categories"
+  /api/v1/admin/email-categories/{categoryId}:
+    $ref: "./paths/admin/email-categories.yaml#/email_categories_categoryId"
+  /api/v1/admin/audit-logs:
+    $ref: "./paths/admin/audit-logs.yaml#/audit_logs"
+  /api/v1/admin/audit-logs/{eventId}:
+    $ref: "./paths/admin/audit-logs.yaml#/audit_logs_eventId"
 
 components:
   securitySchemes:

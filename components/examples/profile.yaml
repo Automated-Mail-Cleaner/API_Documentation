@@ -1,0 +1,14 @@
+Profile:
+  value:
+    userId: "example-01"
+    email: "alex@example.com"
+    emailVerified: true
+    displayName: "Alex Morgan"
+    role: "USER"
+ProfileUpdate:
+  value:
+    displayName: "Alex Morgan"
+PasswordChange:
+  value:
+    currentPassword: "<current-password>"
+    newPassword: "<sample-passphrase>"

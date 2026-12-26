@@ -1,0 +1,25 @@
+Authorization:
+  type: "object"
+  additionalProperties: false
+  required: ["authorizationUrl"]
+  properties:
+    authorizationUrl:
+      type: "string"
+      example: "https://accounts.google.com/o/oauth2/v2/auth"
+      format: "uri"
+Connection:
+  type: "object"
+  additionalProperties: false
+  required: ["connectionState"]
+  properties:
+    connectionState:
+      $ref: "./automation.yaml#/MailboxConnectionState"
+    mailboxId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    mailboxEmail:
+      type: "string"
+      example: "alex@example.com"
+      format: "email"

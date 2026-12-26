@@ -1,0 +1,12 @@
+ClassificationSummary:
+  value:
+    start: "2026-04-20T12:00:00Z"
+    end: "2026-04-21T12:00:00Z"
+    classified: 2
+    uncertain: 2
+    invalid: 2
+    unavailable: 2
+    byCategory:
+      -
+        categoryId: "example-01"
+        count: 2

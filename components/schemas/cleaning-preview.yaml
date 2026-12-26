@@ -1,0 +1,37 @@
+PreviewItem:
+  type: "object"
+  additionalProperties: false
+  required: ["candidate", "plannedAction", "classificationSource"]
+  properties:
+    candidate:
+      $ref: "./mail-processing.yaml#/Candidate"
+    plannedAction:
+      type: "string"
+      enum: ["keep", "move_to_trash"]
+      example: "keep"
+    classificationSource:
+      $ref: "./history.yaml#/ClassificationSource"
+    categoryId:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128
+    confidenceScore:
+      type: "number"
+      minimum: 0
+      maximum: 1
+      example: 0.91
+PreviewPage:
+  type: "object"
+  additionalProperties: false
+  required: ["items"]
+  properties:
+    items:
+      type: "array"
+      items:
+        $ref: "./cleaning-preview.yaml#/PreviewItem"
+    nextPageToken:
+      type: "string"
+      example: "example-01"
+      minLength: 1
+      maxLength: 128

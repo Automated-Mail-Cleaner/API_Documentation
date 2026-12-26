@@ -1,0 +1,157 @@
+auth_sign_up:
+  post:
+    tags: ["Authentication"]
+    summary: "Register a user"
+    description: "Create a USER account and send a single-use email verification proof. Roles are assigned by the server."
+    operationId: "registerUser"
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/authentication.yaml#/Registration"
+          examples:
+            sample:
+              $ref: "../../components/examples/authentication.yaml#/Registration"
+    responses:
+      "201":
+        description: "Register a user succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/profile.yaml#/Profile"
+            examples:
+              sample:
+                $ref: "../../components/examples/profile.yaml#/Profile"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "409":
+        $ref: "../../components/responses/errors.yaml#/E409"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+auth_verify_email:
+  post:
+    tags: ["Authentication"]
+    summary: "Verify account email"
+    description: "Consume the registration proof within 24 hours. Invalid or expired proofs return 422."
+    operationId: "verifyAccountEmail"
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/authentication.yaml#/Verification"
+          examples:
+            sample:
+              $ref: "../../components/examples/authentication.yaml#/Verification"
+    responses:
+      "204":
+        description: "Verify account email succeeded."
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+auth_login:
+  post:
+    tags: ["Authentication"]
+    summary: "Start an application session"
+    description: "Authenticate USER or ADMIN. Invalid credentials return a generic 401. A locked or unverified account cannot start a session."
+    operationId: "loginAccount"
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/authentication.yaml#/Credentials"
+          examples:
+            sample:
+              $ref: "../../components/examples/authentication.yaml#/Credentials"
+    responses:
+      "200":
+        description: "Start an application session succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/authentication.yaml#/Session"
+            examples:
+              sample:
+                $ref: "../../components/examples/authentication.yaml#/Session"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+auth_logout:
+  post:
+    tags: ["Authentication"]
+    summary: "End current session"
+    description: "Invalidate the session immediately, including its outstanding JWT. Other sessions stay active."
+    operationId: "logoutAccount"
+    security:
+      -
+        Bearer: []
+    responses:
+      "204":
+        description: "End current session succeeded."
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"
+auth_forgot_password:
+  post:
+    tags: ["Authentication"]
+    summary: "Request password reset"
+    description: "Return the same accepted response for known and unknown addresses. Send a single-use reset proof to the registered address when eligible."
+    operationId: "requestPasswordReset"
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/authentication.yaml#/EmailRequest"
+          examples:
+            sample:
+              $ref: "../../components/examples/authentication.yaml#/EmailRequest"
+    responses:
+      "202":
+        description: "Request password reset succeeded."
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+auth_reset_password:
+  post:
+    tags: ["Authentication"]
+    summary: "Reset password"
+    description: "Consume the reset proof within 15 minutes and revoke every session atomically. Invalid, expired or used proof returns 422."
+    operationId: "resetAccountPassword"
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "../../components/schemas/authentication.yaml#/PasswordReset"
+          examples:
+            sample:
+              $ref: "../../components/examples/authentication.yaml#/PasswordReset"
+    responses:
+      "204":
+        description: "Reset password succeeded."
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "422":
+        $ref: "../../components/responses/errors.yaml#/E422"
+      "429":
+        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
