@@ -46,13 +46,16 @@ CleaningRunDetail:
     storageFreedBytes: 14250880
     durationMs: 182000
     categoryBreakdown:
-    - category: promotions
+    - categoryId: promotions
+      categoryNameAtProcessing: Promotions
       count: 46
       storageFreedBytes: 7920400
-    - category: spam
+    - categoryId: spam
+      categoryNameAtProcessing: Spam
       count: 22
       storageFreedBytes: 3810200
-    - category: newsletters
+    - categoryId: newsletters
+      categoryNameAtProcessing: Newsletters
       count: 16
       storageFreedBytes: 2520280
     reportEmailStatus: sent
@@ -68,7 +71,7 @@ ProcessedEmailPage:
       senderDomain: promo.example.com
       subject: Flash Sale 70% Off Today Only!
       receivedAt: '2026-03-12T04:20:00Z'
-      category: promotions
+      categoryId: null
       classificationSource: blacklist_rule
       confidenceScore: null
       matchedRuleId: rul-205
@@ -80,14 +83,30 @@ ProcessedEmailPage:
       senderDomain: weeklynews.io
       subject: Weekly Tech Digest #142
       receivedAt: '2026-03-10T07:00:00Z'
-      category: newsletters
+      categoryId: newsletters
+      categoryNameAtProcessing: Newsletters
       classificationSource: ai_model
+      classificationStatus: classified
       confidenceScore: 0.94
       matchedRuleId: null
-      actionTaken: moved_to_trash
+      actionTaken: kept_category_inactive
       sizeBytes: 92400
+    - itemId: emi-5003
+      gmailMessageId: example-unavailable
+      senderEmail: sender@example.com
+      senderDomain: example.com
+      subject: Example message
+      receivedAt: '2026-03-10T07:00:00Z'
+      classificationSource: ai_model
+      classificationStatus: unavailable
+      actionTaken: kept_classification_unavailable
+      sizeBytes: 4100
     pagination:
       page: 0
       size: 20
-      totalElements: 2
+      totalElements: 3
       totalPages: 1
+ProjectedRunPage:
+  value:
+    items: [{runId: run-9011}]
+    pagination: {page: 0, size: 20, totalElements: 1, totalPages: 1}

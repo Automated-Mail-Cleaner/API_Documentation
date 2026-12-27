@@ -1,7 +1,6 @@
 system_notifications:
   get:
-    tags:
-    - Admin System Notifications
+    tags: ["Admin / System Notifications"]
     operationId: listSystemNotifications
     summary: List system email notification broadcasts
     description: Admin only. Returns paginated history of maintenance, incident, and announcement emails
@@ -28,15 +27,14 @@ system_notifications:
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
   post:
-    tags:
-    - Admin System Notifications
+    tags: ["Admin / System Notifications"]
     operationId: sendSystemNotification
     summary: Send system maintenance or incident email to users
     description: Admin only. Queues an asynchronous email broadcast to the selected audience
       (all_active_users, automation_enabled_users, or specific_users). Requires Idempotency-Key.
       Emits an audit log event.
     parameters:
-    - $ref: ../../components/headers/idempotency.yaml#/key
+    - $ref: ../../components/parameters/idempotency.yaml#/key
     requestBody:
       required: true
       content:
@@ -70,8 +68,7 @@ system_notifications:
         $ref: ../../components/responses/errors.yaml#/E503
 system_notifications_notificationId:
   get:
-    tags:
-    - Admin System Notifications
+    tags: ["Admin / System Notifications"]
     operationId: getSystemNotificationDetail
     summary: Read system email notification details
     description: Admin only. Returns full message body, delivery counts, and failure summary for a

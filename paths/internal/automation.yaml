@@ -1,12 +1,11 @@
 dispatch:
   post:
-    tags:
-    - Automation & Reporting
+    tags: ["Internal / Scheduler Dispatch"]
     operationId: dispatchScheduledCleanings
     summary: Dispatch due automatic cleaning jobs (internal scheduler)
     description: Internal scheduler endpoint secured by X-Internal-Api-Key. Finds users whose
       automationEnabled is true and nextScheduledRunAt is due at or before scheduledAt, validates
-      mailbox OAuth readiness with Member 1, and enqueues cleaning runs.
+      mailbox OAuth readiness with the Gmail connection service, and enqueues cleaning runs.
     security:
     - InternalApiKey: []
     requestBody:

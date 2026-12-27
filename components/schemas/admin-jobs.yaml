@@ -191,7 +191,7 @@ AdminJobDetail:
       type: string
       example: mbx-42
     mailboxConnectionState:
-      $ref: ./automation.yaml#/MailboxConnectionState
+      $ref: ./gmail-connection.yaml#/MailboxConnectionState
     triggerType:
       $ref: ./history.yaml#/TriggerType
     status:

@@ -1,8 +1,8 @@
 cleaning_previews:
   post:
-    tags: ["Cleaning Preview"]
+    tags: ["User / Cleaning Preview"]
     summary: "Preview a cleaning batch"
-    description: "Synchronously evaluate one metadata page using current settings, sender rules and active categories. Keep uncertain results. Preview changes no messages, run history or rule hit counts."
+    description: "Synchronously evaluate one metadata page using current settings, sender rules and active categories. Keep uncertain, invalid and unavailable results and valid predictions below threshold. An empty effective AI selection permits only independently eligible blacklist actions after safety and whitelist checks. Preview changes no messages, run history or rule hit counts."
     operationId: "previewCleaning"
     security:
       -
@@ -35,6 +35,6 @@ cleaning_previews:
       "409":
         $ref: "../../components/responses/errors.yaml#/E409"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
       "503":
         $ref: "../../components/responses/errors.yaml#/E503"

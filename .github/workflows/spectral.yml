@@ -23,7 +23,7 @@ jobs:
           node-version: '22'
 
       - name: Install Spectral
-        run: npm install -g @stoplight/spectral-cli
+        run: npm ci
 
       - name: Validate OpenAPI
-        run: spectral lint openapi.yaml --fail-severity=error
+        run: npm run lint

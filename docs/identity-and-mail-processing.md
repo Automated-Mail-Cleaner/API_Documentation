@@ -1,4 +1,4 @@
-# Member 1 integration contracts
+# Identity and mail processing
 
 ## Principal and sessions
 
@@ -20,30 +20,26 @@ The private worker network accepts InternalApiKey authentication. The public gat
 
 Scan Gmail message IDs in pages of at most 100 and fetch only the documented metadata. The opaque cursor binds the Google page token, owner, mailbox revision and filters. Expired or mismatched cursors return 400. Deduplicate message IDs across pages because mailbox contents may change. The effective age and safety policy must be at least as restrictive as the saved settings. Preview retains safety-excluded candidates for explanation. Omit bodies, attachments and snippets.
 
-Member 2 evaluates safety filters, then whitelist (exact sender before domain), then blacklist (exact sender before domain). Persist the eligibility decision against the run and candidate ID. Only remaining candidates may reach Gemini. Send the minimum classification input, excluding message IDs, addresses and bodies from prompts where possible. Validate model output against active category IDs and confidence in [0,1]. A classified item carries both fields. Uncertain, invalid and unavailable results are kept. An active settings category and confidence at or above the saved threshold are required for AI-directed trash. Blacklist decisions bypass AI.
+The rule evaluator checks safety filters, then whitelist (exact sender before domain), then blacklist (exact sender before domain). Persist the eligibility decision against the run and candidate ID. Only remaining candidates may reach Gemini. Send the minimum classification input, excluding message IDs, addresses and bodies from prompts where possible. Validate model output against active category IDs and confidence in [0,1]. A classified item carries both fields. Uncertain, invalid and unavailable results are kept. An active settings category and confidence at or above the saved threshold are required for AI-directed trash. Blacklist decisions bypass AI.
 
 Trash rechecks ownership, safety, current grant and run decisions. Journal actions by run and message before provider calls. After an ambiguous timeout reconcile Gmail labels with the journal before retrying. Persist item outcomes and update history once per message. Count confirmed new moves only. An already-trashed message never increases freed bytes. An unrecoverable item maps to failed in history. Identical idempotent requests replay the recorded result for 24 hours. Concurrent or changed input under the same key returns 409.
 
-Preview uses the same evaluations synchronously for one page. Manual execution uses Member 2's existing triggerCleaningRun, mailbox concurrency guard, history detail, per-email history and polling. The worker records manual and automatic outcomes through the same history writer. Member 2 owns run completion and reporting.
+Preview uses the same evaluations synchronously for one page. Manual execution uses the existing triggerCleaningRun, mailbox concurrency guard, history detail, per-email history and polling. The worker records manual and automatic outcomes through the same history writer. The orchestrator owns run completion and reporting.
 
-## Catalog compatibility
+## Dynamic catalog
 
-Seed the seven existing EmailCategory wire values as immutable category IDs. Display names can change independently. Member 2 cleaning settings, history and dashboard responses continue to use that enum. Additional catalog IDs can be classified and previewed, but cannot be selected or emitted through Member 2 enum fields until both owners agree a schema migration. Restrict run classification to the compatible catalog subset. Deactivation removes a category from future decisions even when saved settings still contain its ID. Preserve historical counts and names as recorded.
+Seed the catalog with immutable IDs `spam`, `promotions`, `social`, `newsletters`, `updates`, `forums` and `notifications`. Additional records are equally eligible. IDs are unique, never reassigned and independent of display names. USER reads active entries; ADMIN manages names, descriptions and activation. Read existing selections unchanged, including inactive IDs. PUT validates the difference from saved selections; PATCH with categoryIds uses the same rule. Omitting categoryIds in PATCH preserves it. Reject new inactive or unknown IDs with 422. Explicit removal, including an empty selection, is valid. Only an explicit reset replaces the selection with active system defaults. Settings responses include selectedCategories with the current name and active state for each saved ID. Use categoryIds for writes and the active-only catalog for new selections. Reset reads the current Admin policy, forces starred protection on, disables automation, and preserves sender rules and the saved excludeWithAttachments value.
 
-## Events and monitoring
+Serialize catalog deactivation and default changes against the same invariant: at least one active system default must survive every commit. Reject invalid default selections with 422; reject retiring the last effective default with 409 and ask the administrator to configure a replacement first.
 
-Commit state changes and outbox records together. Deliver at least once and deduplicate by eventId. Consumers check the current mailbox revision before applying a delayed event. Timestamps are UTC. Keep runtime diagnostics in Member 2 system logs.
+Preview and both run triggers follow the [integration contract](integration-contracts.md). For category-based statistics aggregate by categoryId and use stored categoryNameAtProcessing for historical display. Preserve the per-item snapshot across renames. Reports read persisted run breakdowns.
 
-| Event | Required payload | Consumer behavior |
-|---|---|---|
-| UserAccountLocked | eventId, occurredAt, userId, lockedByAdminId | Pause schedules and fence queued or active work before the next write. |
-| MailboxDisconnected | eventId, occurredAt, userId, mailboxId, revision, reason | Pause the affected mailbox. |
-| MailboxSwitched | eventId, occurredAt, userId, mailboxId (old), newMailboxId, revision, reason | Fence the old mailbox and resolve readiness for the new one. |
-| AdminActionExecuted | eventId, occurredAt, adminId, action, targetId, summary | Append an immutable audit record for account, category, settings, maintenance, job retry and notification actions. Allowlist summary fields and exclude free-form secrets. |
-| ExternalApiCallRecorded | eventId, occurredAt, provider, httpStatus, latencyMs, inputTokens and outputTokens when applicable | Member 2 aggregates actual provider attempts, including retries. Exclude prompts, addresses, subjects, IDs of messages and credentials. |
+## Classification validation examples
 
-Member 1 classification monitoring aggregates item outcomes, including low-confidence results and invalid model output. Member 2 owns provider quota, latency, tokens and dashboard metrics. Admin connection monitoring reads sanitized stored state. Audit reads identify the administrator and target of each action. System logs describe service events.
+With threshold 0.85, `{"gmailMessageId":"m1","status":"classified","categoryId":"subscriptions","confidenceScore":0.62}` is valid and the message is kept. `{"gmailMessageId":"m2","status":"uncertain"}` is also valid. Missing categoryId or confidenceScore on a classified result, a score of 1.1, or an unavailable result carrying an actionable category is invalid. Schema validation checks shape and range. The worker checks that the ID is active, selected and eligible for this run.
 
-## Decisions for cross-team review
+Invalid response fragment (missing categoryId):
 
-Confirm the rollout of extensible category IDs, the operational threshold for pausing schedules after transient failures, and the existing open reporting-provider decision. These do not change the current Member 2 wire contracts.
+```json
+{"gmailMessageId":"m3","status":"classified","confidenceScore":0.95}
+```

@@ -28,15 +28,23 @@ EmailActionTaken:
   - moved_to_trash
   - kept_whitelisted
   - kept_safety_filter
+  - kept_category_inactive
   - kept_below_threshold
+  - kept_category_not_selected
+  - kept_classification_uncertain
+  - kept_classification_invalid
+  - kept_classification_unavailable
   - failed
   example: moved_to_trash
 CategoryCount:
   type: object
   additionalProperties: false
   properties:
-    category:
-      $ref: ./cleaning-settings.yaml#/EmailCategory
+    categoryNameAtProcessing:
+      type: string
+      description: Immutable display name captured when the message was classified. For a multi-run category bucket use the latest contributing snapshot.
+    categoryId:
+      $ref: ./email-categories.yaml#/CategoryId
     count:
       type: integer
       minimum: 0
@@ -46,10 +54,12 @@ CategoryCount:
       minimum: 0
       example: 4820100
   required:
-  - category
+  - categoryId
+  - categoryNameAtProcessing
   - count
   - storageFreedBytes
-CleaningRunSummary:
+ProjectedCleaningRunSummary:
+  minProperties: 1
   type: object
   additionalProperties: false
   properties:
@@ -72,6 +82,7 @@ CleaningRunSummary:
       minimum: 0
       example: 84
     totalSkipped:
+      description: Includes all kept outcomes, including below-threshold, inactive and unclassified AI results.
       type: integer
       minimum: 0
       example: 131
@@ -91,6 +102,9 @@ CleaningRunSummary:
       - 'null'
       format: date-time
       example: '2026-04-19T19:03:04Z'
+CleaningRunSummary:
+  allOf:
+  - $ref: ./history.yaml#/ProjectedCleaningRunSummary
   required:
   - runId
   - mailboxId
@@ -109,7 +123,7 @@ CleaningRunPage:
     items:
       type: array
       items:
-        $ref: ./history.yaml#/CleaningRunSummary
+        $ref: ./history.yaml#/ProjectedCleaningRunSummary
     pagination:
       $ref: ./common.yaml#/Page
   required:
@@ -208,6 +222,59 @@ CleaningRunDetail:
   - reportEmailStatus
   - startedAt
 ProcessedEmailItem:
+  oneOf:
+  - not: {required: [classificationStatus]}
+    properties:
+      classificationSource: {const: safety_filter}
+      actionTaken: {enum: [kept_safety_filter]}
+      categoryId: {type: "null"}
+      confidenceScore: {type: "null"}
+      categoryNameAtProcessing: false
+  - not: {required: [classificationStatus]}
+    properties:
+      classificationSource: {const: whitelist_rule}
+      actionTaken: {enum: [kept_whitelisted]}
+      categoryId: {type: "null"}
+      confidenceScore: {type: "null"}
+      categoryNameAtProcessing: false
+  - not: {required: [classificationStatus]}
+    properties:
+      classificationSource: {const: blacklist_rule}
+      actionTaken: {enum: [moved_to_trash, failed]}
+      categoryId: {type: "null"}
+      confidenceScore: {type: "null"}
+      categoryNameAtProcessing: false
+  - required: [classificationStatus, categoryId, categoryNameAtProcessing, confidenceScore]
+    properties:
+      classificationSource: {const: ai_model}
+      actionTaken: {enum: [moved_to_trash, failed, kept_below_threshold, kept_category_not_selected, kept_category_inactive]}
+      classificationStatus: {const: classified}
+      categoryId: {type: string}
+      confidenceScore: {type: number}
+  - required: [classificationStatus]
+    properties:
+      classificationSource: {const: ai_model}
+      actionTaken: {enum: [kept_classification_uncertain]}
+      classificationStatus: {const: uncertain}
+      categoryId: {type: "null"}
+      confidenceScore: {type: "null"}
+      categoryNameAtProcessing: false
+  - required: [classificationStatus]
+    properties:
+      classificationSource: {const: ai_model}
+      actionTaken: {enum: [kept_classification_invalid]}
+      classificationStatus: {const: invalid}
+      categoryId: {type: "null"}
+      confidenceScore: {type: "null"}
+      categoryNameAtProcessing: false
+  - required: [classificationStatus]
+    properties:
+      classificationSource: {const: ai_model}
+      actionTaken: {enum: [kept_classification_unavailable]}
+      classificationStatus: {const: unavailable}
+      categoryId: {type: "null"}
+      confidenceScore: {type: "null"}
+      categoryNameAtProcessing: false
   type: object
   additionalProperties: false
   properties:
@@ -231,10 +298,15 @@ ProcessedEmailItem:
       type: string
       format: date-time
       example: '2026-03-12T04:20:00Z'
-    category:
+    categoryNameAtProcessing:
+      type: string
+      description: Immutable display name captured when the message was classified. For a multi-run category bucket use the latest contributing snapshot.
+    categoryId:
       oneOf:
-      - $ref: ./cleaning-settings.yaml#/EmailCategory
+      - $ref: ./email-categories.yaml#/CategoryId
       - type: 'null'
+    classificationStatus:
+      $ref: ./mail-processing.yaml#/ClassificationStatus
     classificationSource:
       $ref: ./history.yaml#/ClassificationSource
     confidenceScore:

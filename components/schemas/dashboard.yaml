@@ -179,6 +179,7 @@ CleaningStatistics:
       - blacklistCleaned
       - whitelistKept
     categoryBreakdown:
+      description: Aggregate by immutable categoryId across renames. All kept outcomes contribute to skipped totals, with no cleaned count or freed bytes.
       type: array
       items:
         $ref: ./history.yaml#/CategoryCount

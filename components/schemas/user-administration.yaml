@@ -38,11 +38,11 @@ AccountStateChange:
 UserRecordPage:
   type: "object"
   additionalProperties: false
-  required: ["items", "page"]
+  required: ["items", "pagination"]
   properties:
     items:
       type: "array"
       items:
         $ref: "./user-administration.yaml#/UserRecord"
-    page:
+    pagination:
       $ref: "./common.yaml#/Page"

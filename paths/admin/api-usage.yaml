@@ -1,7 +1,6 @@
 api_usage_summary:
   get:
-    tags:
-    - Admin API Usage
+    tags: ["Admin / API Usage"]
     operationId: getApiUsageSummary
     summary: Read Gmail API and Gemini API usage summary
     description: Admin only. Aggregates request counts, error rates, HTTP 429 rate limits, quota usage
@@ -42,8 +41,7 @@ api_usage_summary:
         $ref: ../../components/responses/errors.yaml#/E403
 api_usage_trends:
   get:
-    tags:
-    - Admin API Usage
+    tags: ["Admin / API Usage"]
     operationId: getApiUsageTrends
     summary: Read Gmail and Gemini API usage trends
     description: Admin only. Returns time-series API usage buckets (by hour, day, or week) for Gmail API

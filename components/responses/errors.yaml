@@ -67,3 +67,18 @@ E503:
       example:
         code: error_503
         message: Dependency temporarily unavailable.
+RateLimited:
+  description: "Request or provider quota exceeded. Retry after the indicated delay."
+  headers:
+    Retry-After:
+      schema:
+        type: "integer"
+        minimum: 1
+      description: "Delay in seconds."
+  content:
+    application/json:
+      schema:
+        $ref: "../schemas/common.yaml#/Error"
+      example:
+        code: "rate_limited"
+        message: "Retry after the indicated delay."

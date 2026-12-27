@@ -1,7 +1,6 @@
 system_logs:
   get:
-    tags:
-    - Admin System Logs
+    tags: ["Admin / System Logs"]
     operationId: listSystemLogs
     summary: List system activity and error logs
     description: Admin only. Returns paginated operational and error logs across scheduler, workers,
@@ -34,8 +33,7 @@ system_logs:
         $ref: ../../components/responses/errors.yaml#/E403
 system_logs_logId:
   get:
-    tags:
-    - Admin System Logs
+    tags: ["Admin / System Logs"]
     operationId: getSystemLogDetail
     summary: Read system log entry details
     description: Admin only. Returns a single system log entry including sanitized technical metadata.

@@ -1,10 +1,3 @@
-MailboxConnectionState:
-  type: string
-  enum:
-  - connected
-  - token_expired
-  - disconnected
-  example: connected
 AutomationStateRequest:
   type: object
   additionalProperties: false
@@ -15,18 +8,47 @@ AutomationStateRequest:
   required:
   - enabled
 AutomationStatus:
+  description: Disconnected means automation is unavailable. Connect Gmail before enabling or starting a run.
+  allOf:
+  - if:
+      properties:
+        mailboxConnectionState: {const: disconnected}
+    then:
+      properties:
+        automationEnabled: {const: false}
+        nextRunAt: {type: "null"}
+        activeRunId: {type: "null"}
+    else:
+      properties:
+        mailboxId: {type: string}
+        mailboxEmail: {type: string}
+  - if:
+      anyOf:
+      - properties:
+          mailboxId: {type: "null"}
+      - properties:
+          mailboxEmail: {type: "null"}
+    then:
+      properties:
+        mailboxConnectionState: {const: disconnected}
+        mailboxId: {type: "null"}
+        mailboxEmail: {type: "null"}
+        sendReportEmail: {const: false}
+        lastRun: {type: "null"}
   type: object
   additionalProperties: false
   properties:
     mailboxId:
-      type: string
+      type: [string, "null"]
+      description: Null when no mailbox is linked.
       example: mbx-01
     mailboxEmail:
-      type: string
+      type: [string, "null"]
+      description: Null when no mailbox is linked.
       format: email
       example: khaiser.user@gmail.com
     mailboxConnectionState:
-      $ref: ./automation.yaml#/MailboxConnectionState
+      $ref: ./gmail-connection.yaml#/MailboxConnectionState
     automationEnabled:
       type: boolean
       example: true

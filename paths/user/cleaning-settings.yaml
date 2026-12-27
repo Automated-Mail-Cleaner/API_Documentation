@@ -1,11 +1,10 @@
 cleaning_settings:
   get:
-    tags:
-    - Cleaning Settings
+    tags: ["User / Cleaning Settings"]
     operationId: getCleaningSettings
     summary: Read cleaning settings
     description: Scope to the authenticated user's active (or specified) connected Gmail mailbox. Returns
-      selected email categories, schedule, automation toggle, report email toggle, and safety filters.
+      selected category IDs and labels (including inactive selections), schedule, automation toggle, report email toggle, and safety filters.
     parameters:
     - $ref: ../../components/parameters/filtering.yaml#/mailboxId
     responses:
@@ -27,12 +26,11 @@ cleaning_settings:
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
   put:
-    tags:
-    - Cleaning Settings
+    tags: ["User / Cleaning Settings"]
     operationId: replaceCleaningSettings
     summary: Replace cleaning settings
     description: Replaces the full cleaning configuration for the target mailbox and recomputes nextScheduledRunAt.
-      Validates schedule consistency (dayOfWeek for weekly/biweekly, dayOfMonth for monthly) and IANA timezone.
+      Validates schedule consistency (dayOfWeek for weekly/biweekly, dayOfMonth for monthly) and IANA timezone. Retained inactive IDs may be kept or removed; new inactive or unknown IDs return 422. An empty categoryIds disables only AI-directed Trash.
     parameters:
     - $ref: ../../components/parameters/filtering.yaml#/mailboxId
     requestBody:
@@ -65,12 +63,11 @@ cleaning_settings:
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
   patch:
-    tags:
-    - Cleaning Settings
+    tags: ["User / Cleaning Settings"]
     operationId: updateCleaningSettings
     summary: Partially update cleaning settings
     description: Updates one or more cleaning settings fields (such as toggling automationEnabled or
-      sendReportEmail, or modifying categories/schedule) without replacing untouched fields.
+      sendReportEmail, or modifying categories/schedule) without replacing untouched fields. If supplied, categoryIds replaces the selection under the same validation as PUT. Omission preserves all IDs.
     parameters:
     - $ref: ../../components/parameters/filtering.yaml#/mailboxId
     requestBody:
@@ -104,12 +101,14 @@ cleaning_settings:
         $ref: ../../components/responses/errors.yaml#/E422
 cleaning_settings_reset:
   post:
-    tags:
-    - Cleaning Settings
+    tags: ["User / Cleaning Settings"]
     operationId: resetCleaningSettings
     summary: Reset cleaning settings to defaults
-    description: Restores safe default cleaning settings (automation disabled, spam/promotions selected,
-      excludeStarred enabled, minAgeDays 30, confidenceThreshold 0.85). Does not remove whitelist or blacklist rules.
+    description: Apply the current Admin default policy. Use active defaultCategoryIds and map
+      defaultMinAgeDays, defaultConfidenceThreshold, defaultMaxEmailsPerRun,
+      and defaultExcludeUnread into safetyFilters. Preserve the saved excludeWithAttachments value.
+      Always set excludeStarred to true, even if the Admin default is false. Enforce mandatory
+      safety constraints and system limits, disable automation, and preserve sender rules.
     parameters:
     - $ref: ../../components/parameters/filtering.yaml#/mailboxId
     responses:
@@ -121,7 +120,7 @@ cleaning_settings_reset:
               $ref: ../../components/schemas/cleaning-settings.yaml#/CleaningSettings
             examples:
               sample:
-                $ref: ../../components/examples/cleaning-settings.yaml#/CleaningSettings
+                $ref: ../../components/examples/cleaning-settings.yaml#/ResetCleaningSettings
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':

@@ -36,10 +36,11 @@ DefaultCleaningPolicy:
   type: object
   additionalProperties: false
   properties:
-    defaultCategories:
+    defaultCategoryIds:
+      description: At least one effective active default must survive every catalog or policy update. Reset selects only active defaults.
       type: array
       items:
-        $ref: ./cleaning-settings.yaml#/EmailCategory
+        $ref: ./email-categories.yaml#/CategoryId
       uniqueItems: true
       minItems: 1
       example:
@@ -67,7 +68,7 @@ DefaultCleaningPolicy:
       maximum: 5000
       example: 500
   required:
-  - defaultCategories
+  - defaultCategoryIds
   - defaultMinAgeDays
   - defaultExcludeStarred
   - defaultExcludeUnread

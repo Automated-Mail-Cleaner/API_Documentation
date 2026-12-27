@@ -35,10 +35,7 @@ ClassificationSummary:
         required: ["categoryId", "count"]
         properties:
           categoryId:
-            type: "string"
-            example: "example-01"
-            minLength: 1
-            maxLength: 128
+            $ref: ./email-categories.yaml#/CategoryId
           count:
             type: "integer"
             minimum: 0

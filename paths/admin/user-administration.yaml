@@ -1,6 +1,6 @@
 users:
   get:
-    tags: ["User Administration"]
+    tags: ["Admin / User Administration"]
     summary: "Search user accounts"
     description: "ADMIN only. Search email or display name by substring. List USER accounts only. Apply filters before totals and use userId to break sort ties."
     operationId: "listManagedUsers"
@@ -55,7 +55,7 @@ users:
         $ref: "../../components/responses/errors.yaml#/E403"
 users_userId:
   get:
-    tags: ["User Administration"]
+    tags: ["Admin / User Administration"]
     summary: "View user account"
     description: "ADMIN only. Return administrative account fields for a USER."
     operationId: "getManagedUser"
@@ -92,7 +92,7 @@ users_userId:
         $ref: "../../components/responses/errors.yaml#/E404"
 users_userId_state:
   put:
-    tags: ["User Administration"]
+    tags: ["Admin / User Administration"]
     summary: "Lock or unlock a user"
     description: "ADMIN only. Require a reason and a USER target. Lock revokes sessions and pauses automation. Unlock permits fresh login and requires explicit automation re-enable. Audit each transition once."
     operationId: "setUserAccountState"
@@ -110,7 +110,7 @@ users_userId_state:
         in: "path"
         required: true
       -
-        $ref: "../../components/headers/idempotency.yaml#/key"
+        $ref: "../../components/parameters/idempotency.yaml#/key"
     requestBody:
       required: true
       content:

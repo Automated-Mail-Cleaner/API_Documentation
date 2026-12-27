@@ -1,10 +1,32 @@
 PreviewItem:
+  allOf:
+  - if:
+      properties:
+        classificationSource: {const: ai_model}
+    then:
+      required: [classificationStatus]
+      if:
+        properties:
+          classificationStatus: {const: classified}
+      then:
+        required: [categoryId, confidenceScore]
+      else:
+        properties:
+          plannedAction: {const: keep}
+  - if:
+      properties:
+        classificationSource: {enum: [safety_filter, whitelist_rule]}
+    then:
+      properties:
+        plannedAction: {const: keep}
   type: "object"
   additionalProperties: false
   required: ["candidate", "plannedAction", "classificationSource"]
   properties:
     candidate:
       $ref: "./mail-processing.yaml#/Candidate"
+    classificationStatus:
+      $ref: ./mail-processing.yaml#/ClassificationStatus
     plannedAction:
       type: "string"
       enum: ["keep", "move_to_trash"]
@@ -12,10 +34,7 @@ PreviewItem:
     classificationSource:
       $ref: "./history.yaml#/ClassificationSource"
     categoryId:
-      type: "string"
-      example: "example-01"
-      minLength: 1
-      maxLength: 128
+      $ref: ./email-categories.yaml#/CategoryId
     confidenceScore:
       type: "number"
       minimum: 0

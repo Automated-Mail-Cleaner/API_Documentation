@@ -1,0 +1,11 @@
+{
+  "name": "automated-mail-cleaner-api",
+  "private": true,
+  "scripts": {
+    "lint": "spectral lint openapi.yaml --fail-severity=error"
+  },
+  "devDependencies": {
+    "@stoplight/spectral-cli": "6.17.1",
+    "@stoplight/spectral-rulesets": "1.23.1"
+  }
+}

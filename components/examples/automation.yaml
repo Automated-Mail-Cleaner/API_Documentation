@@ -20,6 +20,18 @@ AutomationStatus:
       reportEmailStatus: sent
       startedAt: '2026-04-19T19:00:02Z'
       completedAt: '2026-04-19T19:03:04Z'
+AutomationStatusOnboarding:
+  summary: User has not linked a Gmail mailbox
+  value:
+    mailboxId: null
+    mailboxEmail: null
+    mailboxConnectionState: disconnected
+    automationEnabled: false
+    sendReportEmail: false
+    scheduleSummary: No mailbox linked
+    nextRunAt: null
+    activeRunId: null
+    lastRun: null
 AutomationStateRequest:
   value:
     enabled: true

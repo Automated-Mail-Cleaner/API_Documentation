@@ -6,7 +6,7 @@ CategoryPage:
         name: "Subscriptions"
         description: "Subscription updates"
         active: true
-    page:
+    pagination:
       page: 0
       size: 20
       totalElements: 1
@@ -24,3 +24,10 @@ Category:
 CategoryUpdate:
   value:
     active: false
+SelectableCategoryPage:
+  value:
+    items:
+    - categoryId: subscriptions
+      name: Subscriptions
+      description: Subscription updates
+    pagination: {page: 0, size: 20, totalElements: 1, totalPages: 1}

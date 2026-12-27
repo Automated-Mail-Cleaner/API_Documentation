@@ -81,7 +81,7 @@ CandidatePage:
       example: "example-01"
       minLength: 1
       maxLength: 128
-Batch:
+RunMessageBatchRequest:
   type: "object"
   additionalProperties: false
   required: ["gmailMessageIds"]
@@ -96,7 +96,22 @@ Batch:
       minItems: 1
       maxItems: 100
       uniqueItems: true
+ClassificationStatus:
+  type: string
+  enum: [classified, uncertain, invalid, unavailable]
+  description: Classified is a valid catalog prediction at any confidence. Uncertain means inconclusive; invalid means malformed or unknown catalog output; unavailable means provider failure.
 Classification:
+  description: A valid below-threshold prediction remains classified. Only classified results with an active selected ID and sufficient confidence are eligible for AI-directed Trash.
+  if:
+    properties:
+      status: {const: classified}
+  then:
+    required: [categoryId, confidenceScore]
+  else:
+    not:
+      anyOf:
+      - required: [categoryId]
+      - required: [confidenceScore]
   type: "object"
   additionalProperties: false
   required: ["gmailMessageId", "status"]
@@ -107,14 +122,9 @@ Classification:
       minLength: 1
       maxLength: 128
     status:
-      type: "string"
-      enum: ["classified", "uncertain", "invalid", "unavailable"]
-      example: "classified"
+      $ref: ./mail-processing.yaml#/ClassificationStatus
     categoryId:
-      type: "string"
-      example: "example-01"
-      minLength: 1
-      maxLength: 128
+      $ref: ./email-categories.yaml#/CategoryId
     confidenceScore:
       type: "number"
       minimum: 0
@@ -148,7 +158,7 @@ TrashBatch:
             maxLength: 128
           outcome:
             type: "string"
-            enum: ["trashed", "already_trashed", "failed"]
+            enum: ["trashed", "already_trashed", "failed", "kept_category_inactive"]
             example: "trashed"
           errorCode:
             type: "string"

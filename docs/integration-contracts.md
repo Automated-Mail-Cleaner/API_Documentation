@@ -1,33 +1,37 @@
-# Integration contracts for review (Member 1 <-> Member 2)
+# Cross-module integration contracts
 
-| Owner | Proposed inputs / capabilities | Member 2 use |
-|---|---|---|
-| Member 1 | `userId`, verified account email, active `mailboxId`, `mailboxEmail`, OAuth `connectionState` (`connected` / `token_expired` / `disconnected`) | Resolve principal and target mailbox on every request; verify mailbox readiness before enabling or dispatching automatic cleaning. |
-| Member 1 | Valid Gmail Access Token (auto-refreshed via Member 1 Token Management) | Required by the Mail Processing pipeline during scheduled background runs when the user is offline. |
-| Member 1 | Scan Emails API / service (filtered by age, starred/unread/attachment flags, max batch size) | Fetch candidate email metadata (`gmailMessageId`, `senderEmail`, `senderDomain`, `subject`, `receivedAt`, `sizeBytes`) for a cleaning run. |
-| Member 1 | AI Email Classification service (accepts batch of email metadata/snippets, returns `category` + `confidenceScore`) | Only invoked for emails that do **not** match Member 2's active Whitelist or Blacklist rules, reducing AI inference cost and latency. |
-| Member 1 | Move Emails to Trash service (accepts list of `gmailMessageId`) | Execute `move_to_trash` action for blacklisted emails and AI-classified emails meeting `categories` and `confidenceThreshold`. |
+## Pipeline handoff
 
-## Rule evaluation precedence (during Automatic Cleaning)
+Resolve the authenticated subject, verified account email, active mailbox ID, address and connection state. Check grant readiness before enabling or dispatching automation. Private workers bind every request to the run, mailbox revision, owner and lease. The Gmail client refreshes grants internally. Scan bounded metadata pages; retain the candidate and rule decision for each message.
 
-To minimize AI model calls and guarantee user control, Member 2 evaluates scanned emails in strict order:
+Apply safety filters first, then whitelist (exact email, then domain), then blacklist (exact email, then domain). Whitelist wins across overlapping matches. Protected messages are kept. Eligible blacklist matches may move to Trash independently of AI settings. Send only remaining eligible candidates for AI classification. An empty effective selection prevents AI-directed Trash. A valid prediction retains its categoryId, categoryNameAtProcessing and confidenceScore in processing history, including below-threshold results. Only a selected, active category meeting the threshold authorizes an AI move. Recheck safety, ownership and grant at execution and revalidate the category immediately before an AI move. If it became inactive, record kept_category_inactive, retain the decision, increment skipped and add zero to cleaned or freed bytes. Unknown categories never authorize an AI action. Preview applies decisions without writes. Manual and scheduled runs use the same history and completion flow.
 
-1. **Safety filters:** Exclude starred, unread, or attachment-bearing emails if enabled in `CleaningSettings.safetyFilters` (`classificationSource = safety_filter`, `actionTaken = kept_safety_filter`).
-2. **Whitelist rules (exact email, then domain):** If matched, keep immediately without calling AI (`classificationSource = whitelist_rule`, `actionTaken = kept_whitelisted`). Whitelist always overrides blacklist if a domain is blacklisted while a specific email on that domain is whitelisted.
-3. **Blacklist rules (exact email, then domain):** If matched, queue for `move_to_trash` immediately without calling AI (`classificationSource = blacklist_rule`, `actionTaken = moved_to_trash`).
-4. **AI Classification (Member 1):** Send only remaining emails to Member 1's AI classifier. If `category` is in `CleaningSettings.categories` and `confidenceScore >= confidenceThreshold`, move to Trash (`classificationSource = ai_model`, `actionTaken = moved_to_trash`); otherwise keep (`kept_below_threshold`).
+## History decisions and statistics
 
-## Proposed internal events
+Record safety and whitelist keeps with kept_safety_filter and kept_whitelisted respectively. Blacklist decisions remain independent and record moved_to_trash or failed without an AI status. For AI decisions, use kept_classification_uncertain, kept_classification_invalid or kept_classification_unavailable with the matching status and no category or confidence. A valid classification keeps its category snapshot and score. Record kept_below_threshold for a score below the configured threshold, kept_category_not_selected for a valid active category outside the effective selection, and kept_category_inactive when an otherwise eligible category is retired before the write. Only an eligible classified result that passes the execution checks can record an AI move or write failure. All kept outcomes increment skipped totals once and contribute zero cleaned messages and zero freed bytes. Operational provider counters continue to count actual calls independently.
 
-| Event | Producer -> Consumer | Proposed payload fields |
-|---|---|---|
-| `MailboxDisconnected` / `MailboxSwitched` | Member 1 -> Member 2 | `eventId`, `occurredAt`, `userId`, `mailboxId`, `reason` — Member 2 pauses active automation or updates `mailboxConnectionState`. |
-| `CleaningRunCompleted` | Member 2 worker -> Member 2 Reporting | `eventId`, `occurredAt`, `runId`, `userId`, `mailboxId`, `status`, `totalCleaned`, `storageFreedBytes` — Triggers post-cleaning email report if `sendReportEmail` is enabled. |
-| `ManualCleaningCompleted` | Member 1 -> Member 2 (if Member 1 owns Manual Cleaning) | `eventId`, `occurredAt`, `userId`, `mailboxId`, `processedEmails[]` — Allows Member 2's Cleaning History and Dashboard Statistics to reflect manual runs alongside automatic runs. |
-| `UserAccountLocked` | Member 1 -> Member 2 | `eventId`, `occurredAt`, `userId`, `lockedByAdminId` — Member 2 automatically pauses scheduled automation for the locked user. |
-| `AdminActionExecuted` | Member 2 Admin -> Member 1 Audit Logs | `eventId`, `occurredAt`, `adminId`, `action` (`UPDATE_SYSTEM_SETTINGS`, `TOGGLE_MAINTENANCE_MODE`, `RETRY_FAILED_JOB`, `SEND_SYSTEM_NOTIFICATION`), `targetId`, `summary` — Recorded by Member 1's View Audit Logs module. |
-| `ExternalApiCallRecorded` | Member 1 (Gmail / Gemini clients) -> Member 2 API Usage | `provider` (`gmail` / `gemini`), `httpStatus`, `latencyMs`, `inputTokens`, `outputTokens`, `occurredAt` — Aggregated by Member 2's Monitor API Usage and Admin Dashboard. |
+## Internal events
 
-## Privacy boundary for Admin Monitoring
+Every row requires a unique opaque eventId and UTC occurredAt in addition to the required fields below. IDs refer to persisted records. Publish state changes and their outbox records together. Retry transient delivery failures with the original eventId; consumers accept repeat delivery and atomically record eventId with their effect. Do not acknowledge unprocessed events as successful. Surface persistent failures for operational review. Timestamps are for observation; validate current authoritative state before acting on delayed events. No global ordering is required. Only the named internal producers and consumers exchange these payloads.
 
-Member 2's Admin endpoints (`GET /api/v1/admin/jobs/{jobId}`, `GET /api/v1/admin/system-logs/{logId}`) expose only aggregate counts, execution timestamps, error codes, and sanitized technical metadata. Personal email subjects, senders, bodies, and OAuth tokens are never exposed to Admin roles.
+| Event | Producer → consumer and trigger | Required event-specific fields | Optional fields; consumer effect and ordering |
+|---|---|---|---|
+| MailboxDisconnected | Gmail connection → automation after disconnect commits | userId, mailboxId (detached mailbox), revision (monotonic binding revision), reason (sanitized code) | None. Fence that binding and pause its schedule. Ignore superseded revisions. |
+| MailboxSwitched | Gmail connection → automation after a replacement binding commits | userId, oldMailboxId, newMailboxId, revision (new binding revision), reason | None. Fence old work; re-read current binding and revision. Discard stale events. Never enable either schedule from this event. Require explicit enable for the new mailbox. |
+| UserAccountLocked | Account administration → automation when a USER is locked | userId, lockedByAdminId | None. Re-read current lock state and fence queued/active writes. Duplicate delivery never resumes automation. |
+| AdminActionExecuted | Administrative modules → audit log after a settings, maintenance, job retry, notification, lock/unlock or catalog mutation | adminId (actor), action (operation code), targetId, summary (allowlisted outcome) | None. Append once per eventId. Include UPDATE_SYSTEM_SETTINGS, TOGGLE_MAINTENANCE_MODE, RETRY_FAILED_JOB and SEND_SYSTEM_NOTIFICATION as applicable. |
+| ExternalApiCallRecorded | Gmail/Gemini adapters → API usage after each provider attempt | provider (gmail or gemini), httpStatus (provider status when available; null on transport failure), latencyMs (nonnegative elapsed milliseconds) | inputTokens, outputTokens when measured. Count real retries as distinct attempts, deduplicate redelivery. Order independent. |
+| CleaningRunCompleted | Run worker → reporting after completed or partial_failure history commits | runId, userId, mailboxId, status, totalCleaned (count), storageFreedBytes | None. Re-read terminal history, check report settings and schedule one delivery per completion. Deduplicate before sending. |
+| CleaningRunFailed (optional notification) | Run worker → reporting after a failed terminal run, if failure notifications are adopted | runId, userId, mailboxId, status (failed) | Sanitized errorSummary. Confirm terminal status before dispatch; same delivery deduplication as completion. |
+
+Use sanitized summaries and technical metrics. Never put email bodies, subjects, sender addresses, prompts, raw model output, grants or API credentials into audit or telemetry. Reporting resolves recipient and content from authorized stored run data. Admin monitoring reads aggregate counts or sanitized operational records. Per-message details remain owner scoped. See [automation and reporting](automation-and-reporting.md) for delivery retries and [asynchronous API](asynchronous-api.md) for client polling.
+
+## Optional client stream
+
+If adopted, the run worker or report delivery service publishes the following owner-scoped notifications to the authenticated client on progress changes, terminal completion or successful report delivery respectively. The listed fields are required. Counters are nonnegative, status is the persisted run or delivery status. Enforce mailbox ownership, deduplicate eventId and refresh the REST resource after reconnect, delayed delivery or a missing update. These proposed notifications do not drive mailbox state or replace the internal completion event. Polling remains the MVP transport.
+
+| Event | Proposed payload fields |
+|---|---|
+| `cleaning.run.updated` | `eventId`, `occurredAt`, `runId`, `mailboxId`, `status`, `totalScanned`, `totalCleaned` |
+| `cleaning.run.completed` | `eventId`, `occurredAt`, `runId`, `mailboxId`, `status`, `totalCleaned`, `storageFreedBytes` |
+| `cleaning.report.sent` | `eventId`, `occurredAt`, `runId`, `deliveryId`, `status` |

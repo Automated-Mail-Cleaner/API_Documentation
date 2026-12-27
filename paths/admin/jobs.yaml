@@ -1,7 +1,6 @@
 jobs:
   get:
-    tags:
-    - Admin Job Management
+    tags: ["Admin / Job Management"]
     operationId: listAdminJobs
     summary: List all cleaning jobs
     description: Admin only. Returns paginated cleaning jobs across all users with status, execution
@@ -32,8 +31,7 @@ jobs:
         $ref: ../../components/responses/errors.yaml#/E403
 jobs_summary:
   get:
-    tags:
-    - Admin Job Management
+    tags: ["Admin / Job Management"]
     operationId: getAdminJobsSummary
     summary: Read cleaning jobs status summary
     description: Admin only. Returns aggregate counts of scheduled, queued, running, completed, failed,
@@ -54,8 +52,7 @@ jobs_summary:
         $ref: ../../components/responses/errors.yaml#/E403
 jobs_jobId:
   get:
-    tags:
-    - Admin Job Management
+    tags: ["Admin / Job Management"]
     operationId: getAdminJobDetail
     summary: Read cleaning job execution details
     description: Admin only. Returns execution timestamps, failure reason, error code, retry history,
@@ -85,8 +82,7 @@ jobs_jobId:
         $ref: ../../components/responses/errors.yaml#/E404
 jobs_jobId_retry:
   post:
-    tags:
-    - Admin Job Management
+    tags: ["Admin / Job Management"]
     operationId: retryFailedJob
     summary: Safely retry a failed cleaning job
     description: Admin only. Re-queues a failed or partial_failure job when safe (mailbox OAuth is
@@ -99,7 +95,7 @@ jobs_jobId_retry:
       schema:
         type: string
         example: run-9014
-    - $ref: ../../components/headers/idempotency.yaml#/key
+    - $ref: ../../components/parameters/idempotency.yaml#/key
     requestBody:
       required: false
       content:
@@ -133,14 +129,13 @@ jobs_jobId_retry:
         $ref: ../../components/responses/errors.yaml#/E422
 jobs_batch_retry:
   post:
-    tags:
-    - Admin Job Management
+    tags: ["Admin / Job Management"]
     operationId: batchRetryFailedJobs
     summary: Bulk retry failed cleaning jobs
     description: Admin only. Accepts 1 to 50 distinct job IDs and safely retries each eligible job in
       input order. Partial success returns 200 with per-job outcomes. Emits an audit log event.
     parameters:
-    - $ref: ../../components/headers/idempotency.yaml#/key
+    - $ref: ../../components/parameters/idempotency.yaml#/key
     requestBody:
       required: true
       content:

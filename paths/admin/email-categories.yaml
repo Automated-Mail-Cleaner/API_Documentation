@@ -1,6 +1,6 @@
 email_categories:
   get:
-    tags: ["Email Categories"]
+    tags: ["Admin / Email Categories"]
     summary: "List categories"
     description: "ADMIN only. Filter by active state and search by name."
     operationId: "listEmailCategories"
@@ -53,7 +53,7 @@ email_categories:
       "403":
         $ref: "../../components/responses/errors.yaml#/E403"
   post:
-    tags: ["Email Categories"]
+    tags: ["Admin / Email Categories"]
     summary: "Create a category"
     description: "ADMIN only. Assign a stable ID. Names are case-insensitively unique. New categories can support classification and preview."
     operationId: "createEmailCategory"
@@ -62,7 +62,7 @@ email_categories:
         Bearer: []
     parameters:
       -
-        $ref: "../../components/headers/idempotency.yaml#/key"
+        $ref: "../../components/parameters/idempotency.yaml#/key"
     requestBody:
       required: true
       content:
@@ -94,7 +94,7 @@ email_categories:
         $ref: "../../components/responses/errors.yaml#/E422"
 email_categories_categoryId:
   get:
-    tags: ["Email Categories"]
+    tags: ["Admin / Email Categories"]
     summary: "View category"
     description: "ADMIN only. Resolve the immutable catalog ID."
     operationId: "getEmailCategory"
@@ -105,10 +105,7 @@ email_categories_categoryId:
       -
         name: "categoryId"
         schema:
-          type: "string"
-          example: "example-01"
-          minLength: 1
-          maxLength: 128
+          $ref: ../../components/schemas/email-categories.yaml#/CategoryId
         in: "path"
         required: true
     responses:
@@ -130,9 +127,9 @@ email_categories_categoryId:
       "404":
         $ref: "../../components/responses/errors.yaml#/E404"
   patch:
-    tags: ["Email Categories"]
+    tags: ["Admin / Email Categories"]
     summary: "Edit or deactivate category"
-    description: "ADMIN only. Set active to false to retire a category. Preserve historical references. Exclude inactive categories from new cleaning decisions."
+    description: "ADMIN only. Set active to false to retire a category. Preserve historical references. Exclude inactive categories from new cleaning decisions. Return 409 if deactivation would remove the last active default. Configure another active default first. Serialize this check with system default updates."
     operationId: "updateEmailCategory"
     security:
       -
@@ -141,10 +138,7 @@ email_categories_categoryId:
       -
         name: "categoryId"
         schema:
-          type: "string"
-          example: "example-01"
-          minLength: 1
-          maxLength: 128
+          $ref: ../../components/schemas/email-categories.yaml#/CategoryId
         in: "path"
         required: true
     requestBody:

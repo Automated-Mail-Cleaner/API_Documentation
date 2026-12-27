@@ -1,3 +1,10 @@
+MailboxConnectionState:
+  type: string
+  enum:
+  - connected
+  - token_expired
+  - disconnected
+  example: connected
 Authorization:
   type: "object"
   additionalProperties: false
@@ -13,7 +20,7 @@ Connection:
   required: ["connectionState"]
   properties:
     connectionState:
-      $ref: "./automation.yaml#/MailboxConnectionState"
+      $ref: "./gmail-connection.yaml#/MailboxConnectionState"
     mailboxId:
       type: "string"
       example: "example-01"
