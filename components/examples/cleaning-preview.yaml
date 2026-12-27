@@ -15,3 +15,20 @@ PreviewPage:
           hasAttachment: true
         plannedAction: "keep"
         classificationSource: "safety_filter"
+      -
+        candidate:
+          gmailMessageId: "example-02"
+          senderEmail: "alex@example.com"
+          senderDomain: "example.com"
+          subject: "Monthly update"
+          receivedAt: "2026-04-20T12:00:00Z"
+          sizeBytes: 2
+          labels: ["INBOX"]
+          starred: false
+          unread: false
+          hasAttachment: false
+        plannedAction: "keep"
+        classificationSource: ai_model
+        classificationStatus: classified
+        categoryId: subscriptions
+        confidenceScore: 0.62

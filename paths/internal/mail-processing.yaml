@@ -1,6 +1,6 @@
 mailboxes_mailboxId_runs_runId_readiness:
   post:
-    tags: ["Mail Processing"]
+    tags: ["Internal / Mail Processing"]
     summary: "Check mailbox readiness"
     description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Refresh credentials if necessary. Return 204 only for a usable grant, 403 for insufficient scope and 409 for reconnect required."
     operationId: "checkMailboxReadiness"
@@ -40,12 +40,12 @@ mailboxes_mailboxId_runs_runId_readiness:
       "409":
         $ref: "../../components/responses/errors.yaml#/E409"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
       "503":
         $ref: "../../components/responses/errors.yaml#/E503"
 mailboxes_mailboxId_runs_runId_scan:
   post:
-    tags: ["Mail Processing"]
+    tags: ["Internal / Mail Processing"]
     summary: "Scan candidate metadata"
     description: "Private worker only. Validate the run owner, active mailbox revision and run lease. List Gmail messages for the run mailbox and fetch metadata only. Exclude Trash and apply settings as a minimum safety policy. A page can be empty with a continuation token. Continue until the token is absent."
     operationId: "scanRunCandidates"
@@ -101,14 +101,14 @@ mailboxes_mailboxId_runs_runId_scan:
       "409":
         $ref: "../../components/responses/errors.yaml#/E409"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
       "503":
         $ref: "../../components/responses/errors.yaml#/E503"
 mailboxes_mailboxId_runs_runId_classifications:
   post:
-    tags: ["Mail Processing"]
+    tags: ["Internal / Mail Processing"]
     summary: "Classify eligible candidates"
-    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Resolve IDs against the run scan and Member 2 rule decisions. Reject out-of-run IDs or unapproved candidates. Return one result per input in order. Invalid, uncertain or unavailable results are kept."
+    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Resolve IDs against the run scan and persisted sender-rule decisions. Reject out-of-run IDs or unapproved candidates. Return one result per input in order. Invalid, uncertain or unavailable results are kept."
     operationId: "classifyRunCandidates"
     security:
       -
@@ -133,16 +133,16 @@ mailboxes_mailboxId_runs_runId_classifications:
         in: "path"
         required: true
       -
-        $ref: "../../components/headers/idempotency.yaml#/key"
+        $ref: "../../components/parameters/idempotency.yaml#/key"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: "../../components/schemas/mail-processing.yaml#/Batch"
+            $ref: "../../components/schemas/mail-processing.yaml#/RunMessageBatchRequest"
           examples:
             sample:
-              $ref: "../../components/examples/mail-processing.yaml#/Batch"
+              $ref: "../../components/examples/mail-processing.yaml#/RunMessageBatchRequest"
     responses:
       "200":
         description: "Classify eligible candidates succeeded."
@@ -164,14 +164,14 @@ mailboxes_mailboxId_runs_runId_classifications:
       "409":
         $ref: "../../components/responses/errors.yaml#/E409"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
       "503":
         $ref: "../../components/responses/errors.yaml#/E503"
 mailboxes_mailboxId_runs_runId_trash:
   post:
-    tags: ["Mail Processing"]
+    tags: ["Internal / Mail Processing"]
     summary: "Move approved messages to Trash"
-    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Revalidate run decisions and safety before each write. Use Gmail messages.trash with gmail.modify. Return 200 with one outcome per ID, including mixed outcomes. Record outcomes in run history, counting each newly trashed message once."
+    description: "Private worker only. Validate the run owner, active mailbox revision and run lease. Revalidate run decisions and safety before each write. For AI actions recheck the selected catalog ID immediately before mutation. If deactivated, retain the message and record kept_category_inactive without counting a failure, cleaned item or freed bytes. Blacklist decisions remain independent after safety and whitelist checks. Use Gmail messages.trash with gmail.modify. Return 200 with one outcome per ID, including mixed outcomes. Record outcomes in run history, counting each newly trashed message once."
     operationId: "trashRunMessages"
     security:
       -
@@ -196,16 +196,16 @@ mailboxes_mailboxId_runs_runId_trash:
         in: "path"
         required: true
       -
-        $ref: "../../components/headers/idempotency.yaml#/key"
+        $ref: "../../components/parameters/idempotency.yaml#/key"
     requestBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: "../../components/schemas/mail-processing.yaml#/Batch"
+            $ref: "../../components/schemas/mail-processing.yaml#/RunMessageBatchRequest"
           examples:
             sample:
-              $ref: "../../components/examples/mail-processing.yaml#/Batch"
+              $ref: "../../components/examples/mail-processing.yaml#/RunMessageBatchRequest"
     responses:
       "200":
         description: "Move approved messages to Trash succeeded."
@@ -227,6 +227,6 @@ mailboxes_mailboxId_runs_runId_trash:
       "409":
         $ref: "../../components/responses/errors.yaml#/E409"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
       "503":
         $ref: "../../components/responses/errors.yaml#/E503"

@@ -1,12 +1,11 @@
 cleaning_history:
   get:
-    tags:
-    - Cleaning History
+    tags: ["User / Cleaning History"]
     operationId: listCleaningHistory
     summary: List cleaning history runs
     description: Returns paginated cleaning history runs owned by the authenticated user. Newest first
       (startedAt descending, then runId descending). Supports filtering by mailbox, status, triggerType,
-      date range, and optional field selection.
+      date range, and optional field selection. Omit fields for complete summaries. With fields=runId each item contains only runId. Unsupported or repeated fields return 400. Pagination is always included.
     parameters:
     - $ref: ../../components/parameters/filtering.yaml#/mailboxId
     - $ref: ../../components/parameters/pagination.yaml#/page
@@ -24,6 +23,8 @@ cleaning_history:
             schema:
               $ref: ../../components/schemas/history.yaml#/CleaningRunPage
             examples:
+              runIdOnly:
+                $ref: ../../components/examples/history.yaml#/ProjectedRunPage
               sample:
                 $ref: ../../components/examples/history.yaml#/CleaningRunPage
       '400':
@@ -34,8 +35,7 @@ cleaning_history:
         $ref: ../../components/responses/errors.yaml#/E403
 cleaning_history_runId:
   get:
-    tags:
-    - Cleaning History
+    tags: ["User / Cleaning History"]
     operationId: getCleaningHistoryDetail
     summary: Read cleaning run details
     description: Returns full details for a single cleaning run, including whitelist/blacklist bypass counts,
@@ -65,8 +65,7 @@ cleaning_history_runId:
         $ref: ../../components/responses/errors.yaml#/E404
 cleaning_history_runId_emails:
   get:
-    tags:
-    - Cleaning History
+    tags: ["User / Cleaning History"]
     operationId: listCleaningRunEmails
     summary: List processed emails in a cleaning run
     description: Returns paginated email items evaluated during a specific cleaning run, including sender,
@@ -81,7 +80,7 @@ cleaning_history_runId_emails:
         example: run-9011
     - $ref: ../../components/parameters/pagination.yaml#/page
     - $ref: ../../components/parameters/pagination.yaml#/size
-    - $ref: ../../components/parameters/filtering.yaml#/emailCategory
+    - $ref: ../../components/parameters/filtering.yaml#/categoryId
     - $ref: ../../components/parameters/filtering.yaml#/classificationSource
     - $ref: ../../components/parameters/filtering.yaml#/actionTaken
     responses:

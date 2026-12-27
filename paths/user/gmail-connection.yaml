@@ -1,6 +1,6 @@
 gmail_connection_connect:
   post:
-    tags: ["Gmail Connection"]
+    tags: ["User / Gmail Connection"]
     summary: "Connect or reconnect Gmail"
     description: "Create a 10-minute single-use authorization attempt bound to this USER, browser and current mailbox revision. Reject a different Google identity during reconnect."
     operationId: "startGmailConnection"
@@ -33,7 +33,7 @@ gmail_connection_connect:
         $ref: "../../components/responses/errors.yaml#/E503"
 gmail_connection_switch:
   post:
-    tags: ["Gmail Connection"]
+    tags: ["User / Gmail Connection"]
     summary: "Switch Gmail account"
     description: "Create a 10-minute single-use authorization attempt bound to this USER, browser and current mailbox revision. Keep the old connection active until successful callback. Prompt for account selection."
     operationId: "switchGmailAccount"
@@ -66,12 +66,18 @@ gmail_connection_switch:
         $ref: "../../components/responses/errors.yaml#/E503"
 gmail_connection_callback:
   get:
-    tags: ["Gmail Connection"]
+    tags: ["Public / Gmail Authorization"]
     summary: "Complete Google authorization"
     description: "Google redirects the initiating browser with state and exactly one of code or error. Require the matching secure browser binding and active initiating session. Consume state before server-side exchange. Denial returns 403. Reject stale attempts and ownership conflicts. Return sanitized mailbox status."
     operationId: "completeGmailAuthorization"
     security: []
     parameters:
+      -
+        name: gmail_tx
+        in: cookie
+        required: true
+        description: Single-use transaction binding set for this browser, initiating session and mailbox revision. Expires after ten minutes.
+        schema: {type: string, minLength: 1}
       -
         name: "state"
         schema:
@@ -119,7 +125,7 @@ gmail_connection_callback:
         $ref: "../../components/responses/errors.yaml#/E503"
 gmail_connection:
   get:
-    tags: ["Gmail Connection"]
+    tags: ["User / Gmail Connection"]
     summary: "View own Gmail connection"
     description: "Return mailbox identity only while linked. A disconnected account returns the disconnected state."
     operationId: "getGmailConnection"
@@ -141,7 +147,7 @@ gmail_connection:
       "403":
         $ref: "../../components/responses/errors.yaml#/E403"
   delete:
-    tags: ["Gmail Connection"]
+    tags: ["User / Gmail Connection"]
     summary: "Disconnect Gmail"
     description: "Fence outstanding workers, invalidate pending attempts, remove stored grants and request provider revocation. Emit MailboxDisconnected once. Repeated disconnect succeeds."
     operationId: "disconnectGmail"

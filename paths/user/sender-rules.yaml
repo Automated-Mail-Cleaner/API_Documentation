@@ -1,7 +1,6 @@
 sender_rules:
   get:
-    tags:
-    - Sender Rules
+    tags: ["User / Sender Rules"]
     operationId: listSenderRules
     summary: List whitelist and blacklist sender rules
     description: Returns paginated whitelist/blacklist entries for the target mailbox. Supports filtering
@@ -32,8 +31,7 @@ sender_rules:
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
   post:
-    tags:
-    - Sender Rules
+    tags: ["User / Sender Rules"]
     operationId: createSenderRule
     summary: Add a whitelist or blacklist rule
     description: Adds a sender email or domain to the whitelist (always keep) or blacklist (prioritize
@@ -74,8 +72,7 @@ sender_rules:
         $ref: ../../components/responses/errors.yaml#/E422
 sender_rules_ruleId:
   get:
-    tags:
-    - Sender Rules
+    tags: ["User / Sender Rules"]
     operationId: getSenderRule
     summary: Read a sender rule
     description: Returns a single whitelist or blacklist rule owned by the authenticated user.
@@ -103,8 +100,7 @@ sender_rules_ruleId:
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
   patch:
-    tags:
-    - Sender Rules
+    tags: ["User / Sender Rules"]
     operationId: updateSenderRule
     summary: Update a sender rule
     description: Updates ruleType (e.g. moving a sender from blacklist to whitelist), note, or enabled state.
@@ -147,8 +143,7 @@ sender_rules_ruleId:
       '422':
         $ref: ../../components/responses/errors.yaml#/E422
   delete:
-    tags:
-    - Sender Rules
+    tags: ["User / Sender Rules"]
     operationId: deleteSenderRule
     summary: Delete a sender rule
     description: Permanently removes a whitelist or blacklist rule. Historical cleaning logs remain intact.
@@ -170,8 +165,7 @@ sender_rules_ruleId:
         $ref: ../../components/responses/errors.yaml#/E404
 sender_rules_batch:
   post:
-    tags:
-    - Sender Rules
+    tags: ["User / Sender Rules"]
     operationId: batchCreateSenderRules
     summary: Bulk add whitelist or blacklist rules
     description: Accepts 1 to 100 sender rules. Invalid envelope returns 400. Processes valid items
@@ -208,8 +202,7 @@ sender_rules_batch:
         $ref: ../../components/responses/errors.yaml#/E404
 sender_rules_batch_delete:
   post:
-    tags:
-    - Sender Rules
+    tags: ["User / Sender Rules"]
     operationId: batchDeleteSenderRules
     summary: Bulk delete sender rules
     description: Accepts 1 to 100 distinct rule IDs. Processes per item in input order. Foreign and

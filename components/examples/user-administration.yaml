@@ -6,7 +6,7 @@ UserRecordPage:
         email: "alex@example.com"
         displayName: "Alex Morgan"
         accountState: "active"
-    page:
+    pagination:
       page: 0
       size: 20
       totalElements: 1

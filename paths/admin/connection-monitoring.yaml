@@ -1,6 +1,6 @@
 gmail_connections:
   get:
-    tags: ["Connection Monitoring"]
+    tags: ["Admin / Connection Monitoring"]
     summary: "Inspect Gmail connection health"
     description: "ADMIN only. Read stored health and sanitized error codes. No live inbox reads."
     operationId: "listGmailConnectionHealth"
@@ -23,9 +23,7 @@ gmail_connections:
       -
         name: "connectionState"
         schema:
-          type: "string"
-          enum: ["connected", "token_expired", "disconnected"]
-          example: "connected"
+          $ref: ../../components/schemas/gmail-connection.yaml#/MailboxConnectionState
         in: "query"
         required: false
     responses:

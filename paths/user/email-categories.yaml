@@ -1,0 +1,47 @@
+email_categories:
+  get:
+    tags: ["User / Selectable Categories"]
+    summary: "List selectable categories"
+    description: "USER only. List active catalog entries available for cleaning settings. Search by name. Apply active filtering before pagination."
+    operationId: "listSelectableEmailCategories"
+    security:
+      -
+        Bearer: []
+    parameters:
+      -
+        $ref: "../../components/parameters/pagination.yaml#/page"
+      -
+        $ref: "../../components/parameters/pagination.yaml#/size"
+      -
+        name: "sort"
+        schema:
+          type: "string"
+          enum: ["categoryId", "name"]
+          example: "categoryId"
+        in: "query"
+        required: false
+      -
+        name: "q"
+        schema:
+          type: "string"
+          example: "example-01"
+          minLength: 1
+          maxLength: 128
+        in: "query"
+        required: false
+    responses:
+      "200":
+        description: "List selectable categories succeeded."
+        content:
+          application/json:
+            schema:
+              $ref: "../../components/schemas/email-categories.yaml#/SelectableCategoryPage"
+            examples:
+              sample:
+                $ref: "../../components/examples/email-categories.yaml#/SelectableCategoryPage"
+      "400":
+        $ref: "../../components/responses/errors.yaml#/E400"
+      "401":
+        $ref: "../../components/responses/errors.yaml#/E401"
+      "403":
+        $ref: "../../components/responses/errors.yaml#/E403"

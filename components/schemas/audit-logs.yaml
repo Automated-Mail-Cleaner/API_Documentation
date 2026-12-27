@@ -31,11 +31,11 @@ AuditEntry:
 AuditEntryPage:
   type: "object"
   additionalProperties: false
-  required: ["items", "page"]
+  required: ["items", "pagination"]
   properties:
     items:
       type: "array"
       items:
         $ref: "./audit-logs.yaml#/AuditEntry"
-    page:
+    pagination:
       $ref: "./common.yaml#/Page"

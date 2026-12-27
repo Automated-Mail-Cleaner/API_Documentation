@@ -1,6 +1,6 @@
 auth_sign_up:
   post:
-    tags: ["Authentication"]
+    tags: ["Public / Authentication"]
     summary: "Register a user"
     description: "Create a USER account and send a single-use email verification proof. Roles are assigned by the server."
     operationId: "registerUser"
@@ -31,10 +31,10 @@ auth_sign_up:
       "422":
         $ref: "../../components/responses/errors.yaml#/E422"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
 auth_verify_email:
   post:
-    tags: ["Authentication"]
+    tags: ["Public / Authentication"]
     summary: "Verify account email"
     description: "Consume the registration proof within 24 hours. Invalid or expired proofs return 422."
     operationId: "verifyAccountEmail"
@@ -56,10 +56,10 @@ auth_verify_email:
       "422":
         $ref: "../../components/responses/errors.yaml#/E422"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
 auth_login:
   post:
-    tags: ["Authentication"]
+    tags: ["Public / Authentication"]
     summary: "Start an application session"
     description: "Authenticate USER or ADMIN. Invalid credentials return a generic 401. A locked or unverified account cannot start a session."
     operationId: "loginAccount"
@@ -90,10 +90,10 @@ auth_login:
       "403":
         $ref: "../../components/responses/errors.yaml#/E403"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
 auth_logout:
   post:
-    tags: ["Authentication"]
+    tags: ["Shared / Account Session"]
     summary: "End current session"
     description: "Invalidate the session immediately, including its outstanding JWT. Other sessions stay active."
     operationId: "logoutAccount"
@@ -109,7 +109,7 @@ auth_logout:
         $ref: "../../components/responses/errors.yaml#/E403"
 auth_forgot_password:
   post:
-    tags: ["Authentication"]
+    tags: ["Public / Authentication"]
     summary: "Request password reset"
     description: "Return the same accepted response for known and unknown addresses. Send a single-use reset proof to the registered address when eligible."
     operationId: "requestPasswordReset"
@@ -129,10 +129,10 @@ auth_forgot_password:
       "400":
         $ref: "../../components/responses/errors.yaml#/E400"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"
 auth_reset_password:
   post:
-    tags: ["Authentication"]
+    tags: ["Public / Authentication"]
     summary: "Reset password"
     description: "Consume the reset proof within 15 minutes and revoke every session atomically. Invalid, expired or used proof returns 422."
     operationId: "resetAccountPassword"
@@ -154,4 +154,4 @@ auth_reset_password:
       "422":
         $ref: "../../components/responses/errors.yaml#/E422"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"

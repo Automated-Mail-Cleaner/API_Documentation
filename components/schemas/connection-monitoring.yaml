@@ -14,7 +14,7 @@ ConnectionHealth:
       minLength: 1
       maxLength: 128
     connectionState:
-      $ref: "./automation.yaml#/MailboxConnectionState"
+      $ref: "./gmail-connection.yaml#/MailboxConnectionState"
     checkedAt:
       type: "string"
       example: "2026-04-20T12:00:00Z"
@@ -26,11 +26,11 @@ ConnectionHealth:
 ConnectionHealthPage:
   type: "object"
   additionalProperties: false
-  required: ["items", "page"]
+  required: ["items", "pagination"]
   properties:
     items:
       type: "array"
       items:
         $ref: "./connection-monitoring.yaml#/ConnectionHealth"
-    page:
+    pagination:
       $ref: "./common.yaml#/Page"

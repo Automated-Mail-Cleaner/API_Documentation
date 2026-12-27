@@ -1,3 +1,9 @@
+CategoryId:
+  type: string
+  minLength: 1
+  maxLength: 128
+  example: promotions
+  description: Immutable unique catalog identifier. Never reuse a retired ID. Validate existence and active status against the stored catalog.
 CategoryInput:
   type: "object"
   additionalProperties: false
@@ -5,7 +11,7 @@ CategoryInput:
   properties:
     name:
       type: "string"
-      example: "Alex Morgan"
+      example: "Subscriptions"
       minLength: 1
       maxLength: 100
     description:
@@ -18,7 +24,7 @@ CategoryUpdate:
   properties:
     name:
       type: "string"
-      example: "Alex Morgan"
+      example: "Subscriptions"
       minLength: 1
       maxLength: 100
     description:
@@ -35,13 +41,10 @@ Category:
   required: ["categoryId", "name", "description", "active"]
   properties:
     categoryId:
-      type: "string"
-      example: "example-01"
-      minLength: 1
-      maxLength: 128
+      $ref: ./email-categories.yaml#/CategoryId
     name:
       type: "string"
-      example: "Alex Morgan"
+      example: "Subscriptions"
       minLength: 1
       maxLength: 100
     description:
@@ -54,11 +57,45 @@ Category:
 CategoryPage:
   type: "object"
   additionalProperties: false
-  required: ["items", "page"]
+  required: ["items", "pagination"]
   properties:
     items:
       type: "array"
       items:
         $ref: "./email-categories.yaml#/Category"
-    page:
+    pagination:
       $ref: "./common.yaml#/Page"
+SelectableCategory:
+  type: object
+  additionalProperties: false
+  required: [categoryId, name, description]
+  properties:
+    categoryId:
+      $ref: ./email-categories.yaml#/CategoryId
+    name:
+      $ref: ./email-categories.yaml#/CategoryInput/properties/name
+    description:
+      $ref: ./email-categories.yaml#/CategoryInput/properties/description
+SelectableCategoryPage:
+  type: object
+  additionalProperties: false
+  required: [items, pagination]
+  properties:
+    items:
+      type: array
+      items:
+        $ref: ./email-categories.yaml#/SelectableCategory
+    pagination:
+      $ref: ./common.yaml#/Page
+
+SelectedCategory:
+  type: object
+  additionalProperties: false
+  required: [categoryId, name, active]
+  properties:
+    categoryId:
+      $ref: ./email-categories.yaml#/CategoryId
+    name:
+      $ref: ./email-categories.yaml#/CategoryInput/properties/name
+    active:
+      type: boolean

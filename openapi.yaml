@@ -1,76 +1,72 @@
 openapi: 3.1.0
 
 info:
-  title: MailCleaner | Member 1 and Member 2 API contracts
-  version: 0.3.0
+  title: Automated Mail Cleaner API
+  version: 0.4.0
   description: >
-    Design-first OpenAPI 3.1 contracts for identity, Gmail connection and processing, cleaning preview, account administration, categories and audit, alongside Member 2 modules covering:
-    (1) User Configuration & Automation (Cleaning Settings, Whitelist/Blacklist Sender Rules,
-    Automatic Cleaning & Email Reporting, Cleaning History & Details, Dashboard & Statistics);
-    (2) Admin System Administration, Job Management & Monitoring (System Settings & Maintenance Mode,
-    Manage Jobs & Retry Failed Jobs, Monitor Gmail/Gemini API Usage, System Email Notifications,
-    System Logs, and Admin Dashboard & Statistics).
-    Examples use synthetic identifiers.
+    Application identity, Gmail connections, category configuration, cleaning automation,
+    history, reporting and administration. User, admin and internal namespaces document
+    the required audience for each operation. Examples use synthetic data.
   contact:
-    name: MailCleaner Development Team
+    name: Automated Mail Cleaner Development Team
 
 servers:
   - url: http://localhost:8080
     description: Local Development Server
 
 tags:
-  - name: Cleaning Settings
-    description: User — Manage email categories, cleaning schedules, automation toggle, report email toggle, and safety filters.
-  - name: Sender Rules
-    description: User — Manage sender/domain whitelist (always keep) and blacklist (prioritize clean) rules to reduce AI classification overhead.
-  - name: Automation & Reporting
-    description: User & Internal — Monitor automation status, toggle or trigger automatic cleaning runs, and manage post-cleaning email reports.
-  - name: Cleaning History
-    description: User — Inspect past cleaning runs, run summaries, and per-email classification and action logs.
-  - name: Dashboard & Statistics
-    description: User — Aggregated cleaning KPIs, automation readiness, time-series trends, and top cleaned senders.
-  - name: Admin System Settings
-    description: Admin — Manage global default cleaning policies, system limits, and Maintenance Mode.
-  - name: Admin Job Management
-    description: Admin — Monitor scheduled/running/completed/failed cleaning jobs and safely retry failed jobs.
-  - name: Admin API Usage
-    description: Admin — Monitor Gmail API and Gemini API request volume, quota consumption, tokens, and errors.
-  - name: Admin System Notifications
-    description: Admin — Send and track maintenance and incident email broadcasts to users.
-  - name: Admin System Logs
-    description: Admin — Inspect operational activity and error logs across backend services and workers.
-  - name: Admin Dashboard & Statistics
-    description: Admin — System-wide user cleaning statistics, job status breakdown, automation health, and API usage overview.
-  -
-    name: "Authentication"
-    description: "Authentication contracts for Member 1."
-  -
-    name: "Profile"
-    description: "Profile contracts for Member 1."
-  -
-    name: "Gmail Connection"
-    description: "Gmail Connection contracts for Member 1."
-  -
-    name: "Cleaning Preview"
-    description: "Cleaning Preview contracts for Member 1."
-  -
-    name: "Mail Processing"
-    description: "Mail Processing contracts for Member 1."
-  -
-    name: "User Administration"
-    description: "User Administration contracts for Member 1."
-  -
-    name: "Connection Monitoring"
-    description: "Connection Monitoring contracts for Member 1."
-  -
-    name: "Classification Monitoring"
-    description: "Classification Monitoring contracts for Member 1."
-  -
-    name: "Email Categories"
-    description: "Email Categories contracts for Member 1."
-  -
-    name: "Audit Logs"
-    description: "Audit Logs contracts for Member 1."
+  - name: "Public / Authentication"
+    description: "Register and verify accounts, sign in, and recover passwords."
+  - name: "Public / Gmail Authorization"
+    description: "Complete Google authorization using a validated browser transaction."
+  - name: "Shared / Account Session"
+    description: "End the current application session."
+  - name: "Shared / Profile"
+    description: "Manage your profile and change your password."
+  - name: "User / Automation"
+    description: "Monitor automation and start or cancel cleaning runs."
+  - name: "User / Cleaning History"
+    description: "Review run summaries and message outcomes."
+  - name: "User / Cleaning Preview"
+    description: "Preview cleaning decisions without modifying Gmail."
+  - name: "User / Cleaning Settings"
+    description: "Configure categories, schedules, safety filters, and report preferences."
+  - name: "User / Dashboard & Statistics"
+    description: "Review cleaning activity, trends, and automation status."
+  - name: "User / Gmail Connection"
+    description: "Connect, switch, and disconnect your Gmail mailbox."
+  - name: "User / Reporting"
+    description: "Check or request delivery of cleaning reports."
+  - name: "User / Selectable Categories"
+    description: "Browse active categories available for cleaning settings."
+  - name: "User / Sender Rules"
+    description: "Manage sender and domain rules that keep or target messages."
+  - name: "Admin / API Usage"
+    description: "Monitor Gmail and Gemini request volume, quotas, and errors."
+  - name: "Admin / Audit Logs"
+    description: "Review administrative actions."
+  - name: "Admin / Classification Monitoring"
+    description: "Review aggregate classification outcomes."
+  - name: "Admin / Connection Monitoring"
+    description: "Review sanitized Gmail connection health."
+  - name: "Admin / Dashboard & Statistics"
+    description: "Review cleaning activity, trends, and automation status."
+  - name: "Admin / Email Categories"
+    description: "Manage the category catalog."
+  - name: "Admin / Job Management"
+    description: "Inspect cleaning jobs and retry failed work."
+  - name: "Admin / System Logs"
+    description: "Inspect operational events and service errors."
+  - name: "Admin / System Notifications"
+    description: "Send and track administrative email announcements."
+  - name: "Admin / System Settings"
+    description: "Configure default policies, system limits, and maintenance mode."
+  - name: "Admin / User Administration"
+    description: "Find accounts and manage account locks."
+  - name: "Internal / Mail Processing"
+    description: "Check mailbox readiness, scan, classify, and move eligible messages to Trash."
+  - name: "Internal / Scheduler Dispatch"
+    description: "Dispatch scheduled cleaning runs."
 
 security:
   - Bearer: []
@@ -192,6 +188,9 @@ paths:
     $ref: "./paths/admin/audit-logs.yaml#/audit_logs"
   /api/v1/admin/audit-logs/{eventId}:
     $ref: "./paths/admin/audit-logs.yaml#/audit_logs_eventId"
+
+  /api/v1/user/email-categories:
+    $ref: ./paths/user/email-categories.yaml#/email_categories
 
 components:
   securitySchemes:

@@ -54,11 +54,11 @@ to:
     format: date-time
     example: '2026-04-30T23:59:59Z'
   description: Exclusive end timestamp (RFC 3339). Must follow from.
-emailCategory:
-  name: category
+categoryId:
+  name: categoryId
   in: query
   schema:
-    $ref: ../schemas/cleaning-settings.yaml#/EmailCategory
+    $ref: ../schemas/email-categories.yaml#/CategoryId
   description: Filter processed emails by classified category.
 classificationSource:
   name: classificationSource

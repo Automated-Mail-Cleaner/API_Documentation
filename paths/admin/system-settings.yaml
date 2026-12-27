@@ -1,7 +1,6 @@
 system_settings:
   get:
-    tags:
-    - Admin System Settings
+    tags: ["Admin / System Settings"]
     operationId: getAdminSystemSettings
     summary: Read system settings and maintenance mode
     description: Admin only. Returns global default cleaning settings, system limits (caps, concurrency,
@@ -21,12 +20,11 @@ system_settings:
       '403':
         $ref: ../../components/responses/errors.yaml#/E403
   put:
-    tags:
-    - Admin System Settings
+    tags: ["Admin / System Settings"]
     operationId: replaceAdminSystemSettings
     summary: Update system default settings and limits
-    description: Admin only. Replaces global default cleaning policies and system limits. Emits an audit
-      log event to Member 1 Audit Logs.
+    description: Admin only. Requires at least one active default category; reject unknown or inactive selections with 422. Validate and commit defaults atomically with respect to category deactivation. Replaces global default cleaning policies and system limits. Emits an audit
+      log event to the audit log.
     requestBody:
       required: true
       content:
@@ -56,8 +54,7 @@ system_settings:
         $ref: ../../components/responses/errors.yaml#/E422
 maintenance_mode:
   patch:
-    tags:
-    - Admin System Settings
+    tags: ["Admin / System Settings"]
     operationId: updateMaintenanceMode
     summary: Toggle or update maintenance mode
     description: Admin only. Enables or disables Maintenance Mode, sets the user-facing banner message

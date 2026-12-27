@@ -1,6 +1,6 @@
 audit_logs:
   get:
-    tags: ["Audit Logs"]
+    tags: ["Admin / Audit Logs"]
     summary: "List administrative actions"
     description: "ADMIN only. Read immutable action records. Apply exact actor, action and target filters and time bounds before pagination. Break timestamp ties by eventId."
     operationId: "listAuditEntries"
@@ -69,7 +69,7 @@ audit_logs:
         $ref: "../../components/responses/errors.yaml#/E403"
 audit_logs_eventId:
   get:
-    tags: ["Audit Logs"]
+    tags: ["Admin / Audit Logs"]
     summary: "View administrative action"
     description: "ADMIN only. Return an allowlisted summary of actor, target and outcome. Exclude raw request bodies and provider errors."
     operationId: "getAuditEntry"

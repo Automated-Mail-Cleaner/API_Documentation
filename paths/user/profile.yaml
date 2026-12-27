@@ -1,6 +1,6 @@
 profile:
   get:
-    tags: ["Profile"]
+    tags: ["Shared / Profile"]
     summary: "View own profile"
     description: "Resolve USER or ADMIN solely from the authenticated subject."
     operationId: "getOwnProfile"
@@ -22,7 +22,7 @@ profile:
       "403":
         $ref: "../../components/responses/errors.yaml#/E403"
   patch:
-    tags: ["Profile"]
+    tags: ["Shared / Profile"]
     summary: "Update own profile"
     description: "Change the display name for the authenticated subject. Reject conflicting account state with 409."
     operationId: "updateOwnProfile"
@@ -60,7 +60,7 @@ profile:
         $ref: "../../components/responses/errors.yaml#/E422"
 profile_password:
   post:
-    tags: ["Profile"]
+    tags: ["Shared / Profile"]
     summary: "Change own password"
     description: "Verify current password and revoke all sessions on success. Incorrect current password returns 403."
     operationId: "changeOwnPassword"
@@ -88,4 +88,4 @@ profile_password:
       "422":
         $ref: "../../components/responses/errors.yaml#/E422"
       "429":
-        $ref: "../../components/responses/rate-limited.yaml#/RateLimited"
+        $ref: "../../components/responses/errors.yaml#/RateLimited"

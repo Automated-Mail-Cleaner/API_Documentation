@@ -1,7 +1,7 @@
 SystemSettings:
   value:
     defaults:
-      defaultCategories:
+      defaultCategoryIds:
       - spam
       - promotions
       defaultMinAgeDays: 30
@@ -28,7 +28,7 @@ SystemSettings:
 ReplaceSystemSettingsRequest:
   value:
     defaults:
-      defaultCategories:
+      defaultCategoryIds:
       - spam
       - promotions
       - newsletters

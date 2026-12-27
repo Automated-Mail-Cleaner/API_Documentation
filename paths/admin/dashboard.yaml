@@ -1,7 +1,6 @@
 dashboard_overview:
   get:
-    tags:
-    - Admin Dashboard & Statistics
+    tags: ["Admin / Dashboard & Statistics"]
     operationId: getAdminDashboardOverview
     summary: Read admin dashboard overview
     description: Admin only. Aggregates User Statistics (success vs failed last run), Cleaning Job
@@ -23,8 +22,7 @@ dashboard_overview:
         $ref: ../../components/responses/errors.yaml#/E403
 dashboard_statistics:
   get:
-    tags:
-    - Admin Dashboard & Statistics
+    tags: ["Admin / Dashboard & Statistics"]
     operationId: getAdminDashboardStatistics
     summary: Read admin system statistics and trends
     description: Admin only. Returns time-series statistics over the requested date range covering

@@ -14,7 +14,7 @@ CandidatePage:
         starred: true
         unread: true
         hasAttachment: true
-Batch:
+RunMessageBatchRequest:
   value:
     gmailMessageIds: ["example-01"]
 ClassificationBatch:
@@ -25,9 +25,17 @@ ClassificationBatch:
         status: "classified"
         categoryId: "promotions"
         confidenceScore: 0.91
+      - gmailMessageId: example-02
+        status: classified
+        categoryId: subscriptions
+        confidenceScore: 0.62
+      - gmailMessageId: example-03
+        status: uncertain
 TrashBatch:
   value:
     items:
       -
         gmailMessageId: "example-01"
         outcome: "trashed"
+      - gmailMessageId: example-02
+        outcome: kept_category_inactive

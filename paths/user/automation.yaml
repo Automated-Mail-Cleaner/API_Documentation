@@ -1,11 +1,15 @@
 automation_status:
   get:
-    tags:
-    - Automation & Reporting
+    tags: ["User / Automation"]
     operationId: getAutomationStatus
     summary: Read automation status
     description: Returns the current automatic cleaning state, connected Gmail readiness, human-readable
       schedule summary, next scheduled run time, active run ID (if running), and latest completed run summary.
+      When mailboxId is omitted and no mailbox is linked, return 200 with disconnected status and
+      null mailbox identity. Disconnected accounts have automation disabled and no next or active run.
+      Enabling automation or starting a run requires a usable Gmail connection and otherwise returns
+      422 for the default mailbox context. Return 404 for an explicitly requested mailbox that is missing
+      or inaccessible. Normal onboarding does not return 404.
     parameters:
     - $ref: ../../components/parameters/filtering.yaml#/mailboxId
     responses:
@@ -18,6 +22,8 @@ automation_status:
             examples:
               sample:
                 $ref: ../../components/examples/automation.yaml#/AutomationStatus
+              onboarding:
+                $ref: ../../components/examples/automation.yaml#/AutomationStatusOnboarding
       '400':
         $ref: ../../components/responses/errors.yaml#/E400
       '401':
@@ -28,8 +34,7 @@ automation_status:
         $ref: ../../components/responses/errors.yaml#/E404
 automation_state:
   put:
-    tags:
-    - Automation & Reporting
+    tags: ["User / Automation"]
     operationId: setAutomationState
     summary: Enable or disable automatic cleaning
     description: Quick toggle to enable or disable scheduled automatic cleaning without submitting full
@@ -67,15 +72,14 @@ automation_state:
         $ref: ../../components/responses/errors.yaml#/E422
 automation_runs:
   post:
-    tags:
-    - Automation & Reporting
+    tags: ["User / Automation"]
     operationId: triggerCleaningRun
     summary: Trigger an asynchronous cleaning run
     description: Queues an immediate cleaning execution using the saved cleaning settings and
       whitelist/blacklist rules. Requires Idempotency-Key. Returns 409 if another run is already
       queued or running for the same mailbox, and 422 if Gmail OAuth token is disconnected or expired.
     parameters:
-    - $ref: ../../components/headers/idempotency.yaml#/key
+    - $ref: ../../components/parameters/idempotency.yaml#/key
     requestBody:
       required: false
       content:
@@ -111,8 +115,7 @@ automation_runs:
         $ref: ../../components/responses/errors.yaml#/E503
 automation_runs_runId_cancel:
   post:
-    tags:
-    - Automation & Reporting
+    tags: ["User / Automation"]
     operationId: cancelCleaningRun
     summary: Cancel a queued or running cleaning job
     description: Requests cancellation of an in-progress or queued cleaning run owned by the user.
@@ -145,8 +148,7 @@ automation_runs_runId_cancel:
         $ref: ../../components/responses/errors.yaml#/E409
 cleaning_history_runId_report_email:
   get:
-    tags:
-    - Automation & Reporting
+    tags: ["User / Reporting"]
     operationId: getCleaningReportEmailStatus
     summary: Read email report delivery status for a run
     description: Returns the latest delivery status and attempt history of cleaning summary report emails
@@ -175,8 +177,7 @@ cleaning_history_runId_report_email:
       '404':
         $ref: ../../components/responses/errors.yaml#/E404
   post:
-    tags:
-    - Automation & Reporting
+    tags: ["User / Reporting"]
     operationId: sendCleaningReportEmail
     summary: Send or resend cleaning report email
     description: Queues delivery of a summary email report for a completed or partially failed cleaning
@@ -188,7 +189,7 @@ cleaning_history_runId_report_email:
       schema:
         type: string
         example: run-9011
-    - $ref: ../../components/headers/idempotency.yaml#/key
+    - $ref: ../../components/parameters/idempotency.yaml#/key
     requestBody:
       required: false
       content:

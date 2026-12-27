@@ -1,7 +1,6 @@
 dashboard_overview:
   get:
-    tags:
-    - Dashboard & Statistics
+    tags: ["User / Dashboard & Statistics"]
     operationId: getDashboardOverview
     summary: Read dashboard overview
     description: Returns high-level KPIs (total emails cleaned, storage freed, run success counts, AI
@@ -29,8 +28,7 @@ dashboard_overview:
         $ref: ../../components/responses/errors.yaml#/E404
 dashboard_statistics:
   get:
-    tags:
-    - Dashboard & Statistics
+    tags: ["User / Dashboard & Statistics"]
     operationId: getCleaningStatistics
     summary: Read cleaning statistics and trends
     description: Aggregates cleaning metrics within the requested date range, including time-series

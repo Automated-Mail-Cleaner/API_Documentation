@@ -8,12 +8,6 @@ After calling `POST /api/v1/user/automation/runs` (which returns `202 Accepted` 
 
 ## Optional real-time upgrade: WebSocket / SSE
 
-If the team adopts real-time push notifications later, expose an authenticated stream (e.g. `/api/v1/events` over WSS or SSE) emitting:
-
-| Event | Proposed payload fields |
-|---|---|
-| `cleaning.run.updated` | `eventId`, `occurredAt`, `runId`, `mailboxId`, `status`, `totalScanned`, `totalCleaned` |
-| `cleaning.run.completed` | `eventId`, `occurredAt`, `runId`, `mailboxId`, `status`, `totalCleaned`, `storageFreedBytes` |
-| `cleaning.report.sent` | `eventId`, `occurredAt`, `runId`, `deliveryId`, `status` |
+If the team adopts real-time push notifications later, expose an authenticated stream (e.g. `/api/v1/events` over WSS or SSE) emitting. See the [optional stream contract](integration-contracts.md#optional-client-stream).
 
 All REST read endpoints remain the source of truth for initial page load, reconnect refresh, and fallback polling.

@@ -1,6 +1,6 @@
 classification_statistics:
   get:
-    tags: ["Classification Monitoring"]
+    tags: ["Admin / Classification Monitoring"]
     summary: "Inspect classification outcomes"
     description: "ADMIN only. Aggregate item counts by outcome and category. Default to the past 24 hours, maximum 31 days. Invalid ranges return 400. Suppress message identifiers, subjects, prompts and model text."
     operationId: "getClassificationStatistics"
@@ -15,10 +15,7 @@ classification_statistics:
       -
         name: "categoryId"
         schema:
-          type: "string"
-          example: "example-01"
-          minLength: 1
-          maxLength: 128
+          $ref: ../../components/schemas/email-categories.yaml#/CategoryId
         in: "query"
         required: false
     responses:

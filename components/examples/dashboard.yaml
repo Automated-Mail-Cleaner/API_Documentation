@@ -57,13 +57,16 @@ CleaningStatistics:
       blacklistCleaned: 122
       whitelistKept: 86
     categoryBreakdown:
-    - category: promotions
+    - categoryId: promotions
+      categoryNameAtProcessing: Promotions
       count: 180
       storageFreedBytes: 31020000
-    - category: spam
+    - categoryId: spam
+      categoryNameAtProcessing: Spam
       count: 85
       storageFreedBytes: 14190000
-    - category: newsletters
+    - categoryId: newsletters
+      categoryNameAtProcessing: Newsletters
       count: 55
       storageFreedBytes: 9000000
     timeSeries:
